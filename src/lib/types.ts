@@ -161,12 +161,21 @@ export interface BatchJobState {
   strategyId: string;
   status: BatchJobStatus;
   concurrency: number;
+  model: string | null;
   total: number;
   completed: number;
   failed: number;
   items: BatchJobItemState[];
   startedAt: string;
   updatedAt: string;
+}
+
+export interface BatchJobProgress {
+  items: BatchJobItemState[];
+  completed: number;
+  failed: number;
+  pending: number;
+  done: boolean;
 }
 
 export type ExportFormat = "docx" | "html" | "md" | "csv";

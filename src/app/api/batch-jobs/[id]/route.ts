@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 
-import { getBatchJobStatus } from "@/lib/queue/batchRunner";
+import { getBatchJobProgress } from "@/lib/queue/batchRunner";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const job = await getBatchJobStatus(id);
+    const job = await getBatchJobProgress(id);
     if (!job) {
       return NextResponse.json({ error: "Job no encontrado." }, { status: 404 });
     }

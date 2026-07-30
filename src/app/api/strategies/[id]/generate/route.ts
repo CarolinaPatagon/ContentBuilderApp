@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { DEFAULT_MODEL_ID } from "@/lib/generation/models";
-import { startBatch, type BatchRow } from "@/lib/queue/batchRunner";
+import { createBatchJobManifest, type BatchRow } from "@/lib/queue/batchRunner";
 import { getStrategy, listArticlesByStrategy } from "@/lib/supabase/repository";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -11,7 +11,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const rowNumbers: number[] | undefined = body.rowNumbers;
     const model: string = body.model || DEFAULT_MODEL_ID;
     const concurrency: number = body.concurrency || 3;
-    const siteUrl: string | undefined = body.siteUrl;
 
     const strategy = await getStrategy(id);
     if (!strategy) {
@@ -40,15 +39,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       );
     }
 
-    const jobId = await startBatch({
+    const job = await createBatchJobManifest({
       strategyId: id,
       rows: batchRows,
       concurrency,
       model,
-      siteUrl,
     });
 
-    return NextResponse.json({ jobId, total: batchRows.length });
+    return NextResponse.json({ jobId: job.id, total: job.total, concurrency: job.concurrency, model: job.model });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Error al iniciar la generación.";
     return NextResponse.json({ error: message }, { status: 500 });

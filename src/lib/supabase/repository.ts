@@ -4,7 +4,9 @@ import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type {
   ArticleMetadata,
   ArticleStatus,
+  BatchJobItemState,
   BatchJobState,
+  BatchJobStatus,
   FaqItem,
   GeneratedArticle,
   ParsedStrategy,
@@ -354,6 +356,34 @@ export async function updateArticleContent(
   return articleFromRecord(data as ArticleRecord);
 }
 
+function batchJobFromRow(data: {
+  id: string;
+  strategy_id: string;
+  status: BatchJobStatus;
+  concurrency: number;
+  model: string | null;
+  total: number;
+  completed: number;
+  failed: number;
+  items: BatchJobItemState[];
+  started_at: string;
+  updated_at: string;
+}): BatchJobState {
+  return {
+    id: data.id,
+    strategyId: data.strategy_id,
+    status: data.status,
+    concurrency: data.concurrency,
+    model: data.model,
+    total: data.total,
+    completed: data.completed,
+    failed: data.failed,
+    items: data.items,
+    startedAt: data.started_at,
+    updatedAt: data.updated_at,
+  };
+}
+
 export async function createBatchJob(job: BatchJobState): Promise<void> {
   const supabase = getSupabaseServerClient();
   await supabase.from("batch_jobs").insert({
@@ -361,6 +391,7 @@ export async function createBatchJob(job: BatchJobState): Promise<void> {
     strategy_id: job.strategyId,
     status: job.status,
     concurrency: job.concurrency,
+    model: job.model,
     total: job.total,
     completed: job.completed,
     failed: job.failed,
@@ -369,35 +400,23 @@ export async function createBatchJob(job: BatchJobState): Promise<void> {
   });
 }
 
-export async function updateBatchJob(job: BatchJobState): Promise<void> {
+export async function markBatchJobStatus(
+  jobId: string,
+  status: BatchJobStatus,
+  counts?: { completed: number; failed: number }
+): Promise<void> {
   const supabase = getSupabaseServerClient();
   await supabase
     .from("batch_jobs")
-    .update({
-      status: job.status,
-      completed: job.completed,
-      failed: job.failed,
-      items: job.items,
-    })
-    .eq("id", job.id);
+    .update({ status, ...(counts ?? {}) })
+    .eq("id", jobId);
 }
 
 export async function getBatchJob(jobId: string): Promise<BatchJobState | null> {
   const supabase = getSupabaseServerClient();
   const { data, error } = await supabase.from("batch_jobs").select("*").eq("id", jobId).single();
   if (error || !data) return null;
-  return {
-    id: data.id,
-    strategyId: data.strategy_id,
-    status: data.status,
-    concurrency: data.concurrency,
-    total: data.total,
-    completed: data.completed,
-    failed: data.failed,
-    items: data.items,
-    startedAt: data.started_at,
-    updatedAt: data.updated_at,
-  };
+  return batchJobFromRow(data);
 }
 
 export async function getLatestBatchJobForStrategy(
@@ -413,16 +432,109 @@ export async function getLatestBatchJobForStrategy(
     .maybeSingle();
 
   if (error || !data) return null;
-  return {
-    id: data.id,
-    strategyId: data.strategy_id,
-    status: data.status,
-    concurrency: data.concurrency,
-    total: data.total,
-    completed: data.completed,
-    failed: data.failed,
-    items: data.items,
-    startedAt: data.started_at,
-    updatedAt: data.updated_at,
-  };
+  return batchJobFromRow(data);
+}
+
+const MAX_GENERATION_ATTEMPTS = 3;
+
+export interface ClaimedArticle {
+  id: string;
+  rowNumber: number;
+  attempts: number;
+}
+
+/**
+ * Atomically claims the next processable article for a serverless batch
+ * worker: prefers never-tried rows, falls back to failed rows that haven't
+ * exhausted MAX_GENERATION_ATTEMPTS. The conditional `.eq("status", ...)` on
+ * the update means only one concurrent caller ever wins a given row — safe
+ * to call from several parallel client-driven "workers" at once.
+ */
+export async function claimNextArticle(articleIds: string[]): Promise<ClaimedArticle | null> {
+  if (articleIds.length === 0) return null;
+  const supabase = getSupabaseServerClient();
+
+  const { data: candidates } = await supabase
+    .from("articles")
+    .select("id,row_number,status,generation_attempts")
+    .in("id", articleIds)
+    .in("status", ["pendiente", "error"])
+    .order("row_number", { ascending: true })
+    .limit(20);
+
+  if (!candidates || candidates.length === 0) return null;
+
+  const ordered = [
+    ...candidates.filter((c) => c.status === "pendiente"),
+    ...candidates.filter((c) => c.status === "error" && c.generation_attempts < MAX_GENERATION_ATTEMPTS),
+  ];
+
+  for (const candidate of ordered) {
+    const nextAttempts = candidate.generation_attempts + 1;
+    const { data } = await supabase
+      .from("articles")
+      .update({ status: "generando", generation_attempts: nextAttempts, error_message: null })
+      .eq("id", candidate.id)
+      .eq("status", candidate.status)
+      .select("id,row_number")
+      .maybeSingle();
+
+    if (data) {
+      return { id: data.id, rowNumber: data.row_number, attempts: nextAttempts };
+    }
+    // Another concurrent worker claimed this row first — try the next candidate.
+  }
+
+  return null;
+}
+
+/**
+ * Live progress for a batch job, always derived from `articles` (never from
+ * a possibly-stale count cached on `batch_jobs`) so a page reload or a
+ * resumed job after a closed tab reports the true current state.
+ */
+export async function getArticlesProgress(manifest: BatchJobItemState[]): Promise<{
+  items: BatchJobItemState[];
+  completed: number;
+  failed: number;
+  pending: number;
+  done: boolean;
+}> {
+  const supabase = getSupabaseServerClient();
+  const ids = manifest.map((m) => m.articleId);
+  if (ids.length === 0) {
+    return { items: [], completed: 0, failed: 0, pending: 0, done: true };
+  }
+
+  const { data, error } = await supabase
+    .from("articles")
+    .select("id,status,error_message,generation_attempts")
+    .in("id", ids);
+  if (error) throw new Error(error.message);
+
+  const byId = new Map((data ?? []).map((r) => [r.id, r]));
+  const items: BatchJobItemState[] = manifest.map((m) => {
+    const row = byId.get(m.articleId);
+    return {
+      ...m,
+      status: (row?.status as ArticleStatus) ?? "pendiente",
+      errorMessage: row?.error_message ?? null,
+      attempts: row?.generation_attempts ?? 0,
+    };
+  });
+
+  let completed = 0;
+  let failed = 0;
+  let pending = 0;
+  for (const item of items) {
+    if (item.status === "borrador" || item.status === "en_revision" || item.status === "aprobado") {
+      completed += 1;
+    } else if (item.status === "error" && item.attempts >= MAX_GENERATION_ATTEMPTS) {
+      failed += 1;
+    } else {
+      pending += 1;
+    }
+  }
+
+  return { items, completed, failed, pending, done: pending === 0 };
 }

@@ -15,7 +15,7 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { MODEL_OPTIONS } from "@/lib/generation/models";
-import type { ArticleStatus, BatchJobState, CostEstimate, GeneratedArticle, StrategyRow } from "@/lib/types";
+import type { ArticleStatus, BatchJobProgress, CostEstimate, GeneratedArticle, StrategyRow } from "@/lib/types";
 
 const STATUS_VARIANT: Record<ArticleStatus, "secondary" | "success" | "destructive" | "outline"> = {
   pendiente: "outline",
@@ -35,6 +35,17 @@ const STATUS_LABEL: Record<ArticleStatus, string> = {
   error: "Error",
 };
 
+interface ActiveJob {
+  id: string;
+  total: number;
+  concurrency: number;
+  model: string | null;
+}
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 export default function StrategyDetailPage() {
   const { id } = useParams<{ id: string }>();
 
@@ -47,9 +58,13 @@ export default function StrategyDetailPage() {
   const [estimate, setEstimate] = useState<CostEstimate | null>(null);
   const [estimating, setEstimating] = useState(false);
   const [launching, setLaunching] = useState(false);
-  const [job, setJob] = useState<BatchJobState | null>(null);
+  const [activeJob, setActiveJob] = useState<ActiveJob | null>(null);
+  const [progress, setProgress] = useState<BatchJobProgress | null>(null);
+  const [resumable, setResumable] = useState<ActiveJob | null>(null);
   const [loading, setLoading] = useState(true);
-  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Guards against two overlapping driveJob() runs (e.g. a resume click while
+  // a fresh launch is still winding down its workers).
+  const drivingRef = useRef(false);
 
   const articleByRow = useMemo(() => {
     const map = new Map<number, GeneratedArticle>();
@@ -59,16 +74,28 @@ export default function StrategyDetailPage() {
 
   async function loadData() {
     try {
-      const [strategyRes, articlesRes] = await Promise.all([
+      const [strategyRes, articlesRes, jobRes] = await Promise.all([
         fetch(`/api/strategies/${id}`),
         fetch(`/api/strategies/${id}/articles`),
+        fetch(`/api/strategies/${id}/batch-job`),
       ]);
       const strategyData = await strategyRes.json();
       const articlesData = await articlesRes.json();
+      const jobData = await jobRes.json();
       if (!strategyRes.ok) throw new Error(strategyData.error);
       setStrategyName(strategyData.strategy.name);
       setRows(strategyData.rows);
       setArticles(articlesData.articles ?? []);
+
+      if (jobData.job && !jobData.job.done && !drivingRef.current) {
+        setResumable({
+          id: jobData.job.id,
+          total: jobData.job.total,
+          concurrency: jobData.job.concurrency,
+          model: jobData.job.model,
+        });
+        setProgress(jobData.job);
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Error al cargar la estrategia.");
     } finally {
@@ -82,27 +109,49 @@ export default function StrategyDetailPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  useEffect(() => {
-    if (!job || job.status === "completed" || job.status === "cancelled") {
-      if (pollRef.current) clearInterval(pollRef.current);
-      return;
-    }
-    pollRef.current = setInterval(async () => {
-      const res = await fetch(`/api/batch-jobs/${job.id}`);
-      if (!res.ok) return;
-      const data: BatchJobState = await res.json();
-      setJob(data);
-      if (data.status === "completed") {
-        clearInterval(pollRef.current!);
-        toast.success("Lote de generación completado.");
-        loadData();
+  /**
+   * Client-driven batch processing: spins up `concurrency` parallel loops
+   * that each repeatedly claim-and-process one article via the serverless
+   * endpoint. This is what makes generation work on Vercel — there is no
+   * server-side background loop to lose when the function returns. Closing
+   * this tab simply pauses the batch; reopening the strategy page offers to
+   * resume it (unprocessed rows are still "pendiente"/"error" in the DB).
+   */
+  async function driveJob(job: ActiveJob) {
+    if (drivingRef.current) return;
+    drivingRef.current = true;
+    setActiveJob(job);
+    setResumable(null);
+
+    const worker = async () => {
+      for (;;) {
+        const res = await fetch(`/api/batch-jobs/${job.id}/process-next`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model: job.model ?? undefined }),
+        });
+        if (!res.ok) {
+          await sleep(1500);
+          continue;
+        }
+        const data: BatchJobProgress & { processed: boolean } = await res.json();
+        setProgress(data);
+        if (data.done) return;
+        if (!data.processed) await sleep(500); // nothing claimable right now — another worker has it
       }
-    }, 2500);
-    return () => {
-      if (pollRef.current) clearInterval(pollRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [job?.id, job?.status]);
+
+    try {
+      await Promise.all(Array.from({ length: job.concurrency }, () => worker()));
+      toast.success("Lote de generación completado.");
+    } catch {
+      toast.error("La generación se interrumpió. Puedes reanudarla desde esta página.");
+    } finally {
+      drivingRef.current = false;
+      setActiveJob(null);
+      loadData();
+    }
+  }
 
   function toggleRow(rowNumber: number) {
     setSelected((prev) => {
@@ -149,18 +198,7 @@ export default function StrategyDetailPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       toast.success(`Generación lanzada para ${data.total} artículos.`);
-      setJob({
-        id: data.jobId,
-        strategyId: id,
-        status: "running",
-        concurrency,
-        total: data.total,
-        completed: 0,
-        failed: 0,
-        items: [],
-        startedAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      });
+      void driveJob({ id: data.jobId, total: data.total, concurrency: data.concurrency, model: data.model });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Error al lanzar la generación.");
     } finally {
@@ -170,7 +208,9 @@ export default function StrategyDetailPage() {
 
   if (loading) return <div className="text-sm text-muted-foreground">Cargando...</div>;
 
-  const progressPct = job && job.total > 0 ? Math.round(((job.completed + job.failed) / job.total) * 100) : 0;
+  const currentTotal = activeJob?.total ?? resumable?.total ?? 0;
+  const progressPct =
+    progress && currentTotal > 0 ? Math.round(((progress.completed + progress.failed) / currentTotal) * 100) : 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -178,6 +218,20 @@ export default function StrategyDetailPage() {
         <h1 className="text-2xl font-semibold tracking-tight">{strategyName}</h1>
         <p className="text-sm text-muted-foreground">{rows.length} filas en la estrategia importada.</p>
       </div>
+
+      {resumable && (
+        <Card className="border-warning/50">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-6 text-sm">
+            <span>
+              Hay una generación sin terminar ({progress ? progress.completed + progress.failed : 0}/
+              {resumable.total}). Puede haberse quedado a medias si cerraste la pestaña.
+            </span>
+            <Button size="sm" onClick={() => driveJob(resumable)}>
+              Reanudar generación
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
@@ -213,7 +267,7 @@ export default function StrategyDetailPage() {
           <Button variant="outline" onClick={handleEstimate} disabled={estimating}>
             {estimating ? "Calculando..." : "Estimar coste"}
           </Button>
-          <Button onClick={handleLaunch} disabled={launching || (job?.status === "running")}>
+          <Button onClick={handleLaunch} disabled={launching || !!activeJob}>
             {launching ? "Lanzando..." : `Generar ${selected.size > 0 ? selected.size : "todas las pendientes"}`}
           </Button>
           <div className="text-xs text-muted-foreground">
@@ -227,16 +281,19 @@ export default function StrategyDetailPage() {
             <span className="font-medium">${estimate.estimatedCostUsd.toFixed(2)}</span> USD estimados
           </CardContent>
         )}
-        {job && (
+        {activeJob && progress && (
           <CardContent className="border-t pt-4 flex flex-col gap-2">
             <div className="flex items-center justify-between text-sm">
               <span>
-                {job.status === "running" ? "Generando" : "Completado"}: {job.completed + job.failed}/{job.total}{" "}
-                {job.failed > 0 && <span className="text-destructive">({job.failed} con error)</span>}
+                Generando: {progress.completed + progress.failed}/{activeJob.total}{" "}
+                {progress.failed > 0 && <span className="text-destructive">({progress.failed} con error)</span>}
               </span>
               <span className="text-muted-foreground">{progressPct}%</span>
             </div>
             <Progress value={progressPct} />
+            <span className="text-xs text-muted-foreground">
+              Mantén esta pestaña abierta hasta que termine — si la cierras, podrás reanudar más tarde.
+            </span>
           </CardContent>
         )}
       </Card>

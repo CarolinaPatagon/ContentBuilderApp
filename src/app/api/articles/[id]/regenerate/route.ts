@@ -10,6 +10,10 @@ import {
   saveArticleResult,
 } from "@/lib/supabase/repository";
 
+// A single Claude generation call can take longer than the 10s serverless
+// default, especially at higher effort levels.
+export const maxDuration = 60;
+
 /**
  * Regenerates an article from its original strategy row. An optional
  * `instruction` is appended to the row's strategic notes so the user can

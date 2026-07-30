@@ -6,6 +6,10 @@ import type { ExportFormat } from "@/lib/types";
 
 const VALID_FORMATS: ExportFormat[] = ["docx", "html", "md", "csv"];
 
+// Building many .docx buffers and zipping them can take a few seconds per
+// article for large exports.
+export const maxDuration = 30;
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();

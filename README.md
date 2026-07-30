@@ -11,7 +11,7 @@ y la API de Claude.
 - **Generación de contenido**: `@anthropic-ai/sdk`, con salida estructurada forzando `tool_choice` sobre una tool `emit_article` (más fiable que parsear texto libre).
 - **Excel/CSV**: `exceljs` (se eligió sobre `xlsx`/SheetJS porque esta última tiene CVEs de alta severidad sin parche — prototype pollution y ReDoS — y el archivo que procesa es upload de usuario, es decir, entrada no confiable).
 - **Base de datos**: Supabase (Postgres) vía `@supabase/supabase-js`, solo desde el servidor (service role key).
-- **Cola de batch**: `p-queue` con concurrencia configurable y reintentos con backoff exponencial.
+- **Cola de batch**: orquestada desde el cliente (ver "Despliegue en Vercel" abajo) — sin cola externa, sin proceso en segundo plano.
 - **Exportación**: `docx`, `marked` (Markdown→HTML) y `jszip` para exportar en lote.
 
 ## Puesta en marcha
@@ -34,8 +34,9 @@ de conectar Supabase.
 1. **Importar** (`/dashboard/import`): descarga la plantilla de ejemplo, súbela (o tu propio
    Excel/CSV) para previsualizar filas y errores de validación, y confirma para guardarla.
 2. **Estrategia** (`/dashboard/strategies/[id]`): selecciona filas (o deja todo para procesar
-   pendientes/errores), elige modelo, estima coste, y lanza la generación en batch. La barra
-   de progreso hace polling del job cada 2.5s.
+   pendientes/errores), elige modelo, estima coste, y lanza la generación en batch. Mantén la
+   pestaña abierta mientras genera (ver "Despliegue en Vercel" para el porqué); si la cierras,
+   al volver a abrir la página verás un botón para reanudar lo que falte.
 3. **Revisión** (`/dashboard/articles/[id]`): edita contenido/metadatos, revisa el checklist de
    calidad y el JSON-LD generado, regenera con instrucciones específicas, y aprueba.
 4. **Exportar** (`/dashboard/export`): selecciona artículos **aprobados** (solo se exporta lo
@@ -49,9 +50,8 @@ de conectar Supabase.
   a Claude con salida estructurada (`generateArticle.ts`), constructor de JSON-LD
   (`schemaOrg.ts`), checklist de calidad heurístico + auto-reporte del modelo (`checklist.ts`),
   y estimador de coste antes de lanzar un batch (`estimate.ts`).
-- `src/lib/queue/batchRunner.ts` — cola con concurrencia (`p-queue`), reintentos con backoff
-  exponencial, y persistencia incremental: cada artículo se guarda en Supabase en cuanto
-  termina, así que un fallo a mitad de un lote de 100 nunca pierde los ya generados.
+- `src/lib/queue/batchRunner.ts` — creación del manifiesto del batch y la operación de
+  "reclamar y procesar un artículo" que usa el endpoint serverless (ver más abajo).
 - `src/lib/export/` — exportadores a Markdown/HTML/DOCX/CSV y empaquetado en `.zip` para lotes.
 - `src/lib/supabase/repository.ts` — capa de acceso a datos (todas las queries a Postgres).
 
@@ -62,6 +62,34 @@ de conectar Supabase.
 está documentado en el propio `supabase/migrations/0001_init.sql` con la condición bajo la
 cual habría que añadirla (si la app pasa a tener logins por marca/cliente).
 
+## Despliegue en Vercel
+
+El procesamiento en batch está diseñado específicamente para funciones serverless (sin
+proceso en segundo plano, sin cola externa que contratar):
+
+- **Cómo funciona**: `POST /api/strategies/[id]/generate` solo crea el manifiesto del lote
+  (qué artículos hay que generar) y responde al instante. El navegador es quien orquesta la
+  concurrencia: lanza N "workers" en paralelo (uno por unidad de concurrencia elegida) que
+  llaman repetidamente a `POST /api/batch-jobs/[id]/process-next`. Cada llamada reclama
+  *un* artículo pendiente (con un `UPDATE ... WHERE status = ...` condicional en Postgres,
+  para que dos workers nunca procesen la misma fila) y lo genera de principio a fin — una
+  única petición corta por artículo, sin nada que sobreviva entre invocaciones de función.
+- **Qué configurar en Vercel**: las mismas variables de `.env.example` como Environment
+  Variables del proyecto (`ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`).
+  Nada más — no hace falta Vercel Cron ni ningún servicio de cola de terceros.
+- **`maxDuration`**: `src/app/api/batch-jobs/[id]/process-next/route.ts` (y las otras rutas
+  que llaman a Claude directamente: `regenerate`, `export`) declaran
+  `export const maxDuration = 60` (segundos). El plan Hobby permite hasta 60s por función sin
+  configuración extra; si subes el `effort` del modelo o usas Fable/Opus con razonamiento
+  largo y ves timeouts, sube este valor (Pro permite 300s, o más con Fluid Compute).
+- **Si cierras la pestaña a mitad de un lote**: el batch simplemente se pausa — las filas ya
+  generadas quedan guardadas, las que faltan siguen en `pendiente`/`error` en la base de
+  datos. Al volver a abrir `/dashboard/strategies/[id]`, la página detecta el job sin
+  terminar y muestra un botón "Reanudar generación".
+- **Reintentos**: cada fila puede fallar y reintentarse hasta 3 veces (columna
+  `generation_attempts` en `articles`); al agotar los intentos queda en `error` de forma
+  permanente y aparece así en el checklist de la estrategia para revisión manual.
+
 ## Limitaciones conocidas / próximos pasos
 
 - **Regeneración parcial por sección**: la spec pide "regenerar sección específica". Se
@@ -69,11 +97,6 @@ cual habría que añadirla (si la app pasa a tener logins por marca/cliente).
   (`POST /api/articles/[id]/regenerate`), no como un diff quirúrgico de una sección — es la
   aproximación más simple que sigue siendo útil; una versión futura podría pedirle al modelo
   que devuelva solo el bloque modificado y hacer merge en el Markdown.
-- **Procesamiento en batch en producción**: `startBatch` lanza el procesamiento en segundo
-  plano dentro del mismo proceso Node ("fire and forget"). Funciona con `next start` en un
-  servidor de larga duración, pero **no** es fiable en plataformas serverless que congelan el
-  proceso tras responder (p. ej. funciones de Vercel) — ahí haría falta una cola durable
-  (tabla con polling por cron, QStash, un worker dedicado, etc.).
 - **Tablas en la exportación a .docx**: el conversor Markdown→DOCX es intencionadamente simple
   (headings, listas, negrita, párrafos); las tablas Markdown se renderizan como texto con
   columnas separadas por tabulaciones en vez de tablas nativas de Word.

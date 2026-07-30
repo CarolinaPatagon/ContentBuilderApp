@@ -52,6 +52,11 @@ create table if not exists articles (
   input_tokens integer,
   output_tokens integer,
   error_message text,
+  -- Incremented every time this row is claimed for (re)generation. Caps
+  -- automatic retries in the serverless batch runner (see batchRunner.ts) —
+  -- a row stuck in 'error' with attempts >= the runner's max is treated as
+  -- permanently failed instead of retried forever.
+  generation_attempts integer not null default 0,
   version integer not null default 1,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -79,14 +84,18 @@ create table if not exists article_versions (
 
 create index if not exists article_versions_article_id_idx on article_versions (article_id);
 
--- Batch generation runs. `items` mirrors per-row progress so a crashed process
--- can resume without losing already-completed articles.
+-- Batch generation runs. `items` is the immutable manifest of articleIds this
+-- job covers (created once); live per-item status is always read from
+-- `articles`, never duplicated here, so there is nothing to reconcile after a
+-- crash or a closed browser tab — re-opening the strategy page and resuming
+-- simply keeps claiming whatever in `articles` is still pendiente/error.
 create table if not exists batch_jobs (
   id uuid primary key default gen_random_uuid(),
   strategy_id uuid not null references strategies (id) on delete cascade,
   status text not null default 'queued'
     check (status in ('queued', 'running', 'completed', 'cancelled')),
   concurrency integer not null default 3,
+  model text,
   total integer not null default 0,
   completed integer not null default 0,
   failed integer not null default 0,
