@@ -1,53 +1,72 @@
-# Prompts for QA & Compliance
+# AI Prompts for QA and Compliance Teams
 
-The prompts below are starting-point templates for common QA and compliance tasks — deviation structuring, audit prep, SOP review, supplier assessment, and CAPA effectiveness. Always attach the real source documents (investigation notes, checklists, SOP text, qualification files) rather than describing them, and never ask the AI to state a root cause or conclusion it wasn't given evidence for. Each prompt is paired with the workflow guide that covers its governance context in more depth.
+Ready-to-adapt prompt templates for QA and compliance staff working on deviation documentation, audit preparation, SOP review, and stability impact assessment. Replace bracketed placeholders with your actual data, and never paste unredacted batch or patient-identifying data into a consumer-tier AI account.
 
-### Structuring a Deviation Narrative from Raw Notes
+## Deviation Record Structuring
 
-Use this to convert unstructured investigation notes into the standard deviation report format without letting the AI invent a root cause.
+**Use when:** Converting raw investigation notes into a structured deviation record draft.
 
-> "Here are my raw investigation notes for deviation [DEVIATION ID]: [PASTE NOTES]. Structure them into our standard deviation report format — description, immediate actions, investigation findings, root cause, impact assessment. Do not infer, guess, or state a root cause or conclusion that isn't explicitly written in these notes. If the notes don't identify a clear root cause, say so explicitly rather than filling in a plausible one."
+> "Here are my raw investigation notes for deviation [ID], attached. Structure them into our standard deviation report format: description, immediate actions, investigation findings, root cause, impact assessment, CAPA. Do not add any root cause or conclusion that isn't explicitly stated in my notes — if the notes don't identify a clear root cause, state that the root cause is inconclusive rather than inferring one."
 
-Related workflow: [Deviation & CAPA Documentation](/pharma-logistics-ai-playbook/workflows/deviation-capa-documentation)
+**Watch for:** A confident-sounding root cause statement that isn't actually traceable to your notes — see [When Deviation Root Causes Get Invented](/pharma-logistics-ai-playbook/stress-tests/deviation-root-causes-invented) for why this specific failure mode matters.
 
-### Audit Evidence Gap Check
+## CAPA Drafting Tied to Root Cause
 
-Use this before an audit to identify which checklist items lack supporting documentation, based only on what's provided.
+**Use when:** Drafting corrective and preventive actions once a root cause has been confirmed by the investigation.
 
-> "Here is our audit readiness checklist: [PASTE CHECKLIST]. Here are the evidence documents we currently have on file: [PASTE OR LIST DOCUMENTS]. Compare the two and list only the checklist items for which no matching evidence document was provided. Do not assume a document exists or is adequate unless it was included in what I gave you."
+> "The confirmed root cause for deviation [ID] is: [state root cause]. Draft 2-3 corrective actions and 1-2 preventive actions that specifically address this root cause — not generic process improvements. Explain how each action connects back to the stated root cause."
 
-Related workflow: [GDP Audit Preparation](/pharma-logistics-ai-playbook/workflows/gdp-audit-preparation)
+**Watch for:** CAPA language that sounds thorough but doesn't actually map to the stated root cause — a common quality issue that AI can inherit if the prompt doesn't force the connection explicitly.
 
-### SOP Language Consistency Review
+## GDP Audit Gap Analysis
 
-Use this to catch terminology, tense, and severity-classification inconsistencies across SOPs before they become audit findings.
+**Use when:** Preparing for an upcoming GDP inspection by checking current SOPs against the applicable guideline.
 
-> "Here are excerpts from [NUMBER] SOPs covering [PROCESS AREA]: [PASTE EXCERPTS]. Review them for inconsistent terminology, conflicting instructions, or inconsistent use of defined terms across documents. List each inconsistency with the specific SOP sections involved. Do not recommend which version is correct — just flag the discrepancies for QA to resolve."
+> "Here is our SOP for [topic], attached, along with the relevant sections of [applicable GDP guideline — e.g., EU GDP Guidelines]. Identify any areas where our SOP language appears inconsistent with the guideline, or where the guideline addresses something our SOP is silent on. Treat silence as a gap, not as implied compliance. Use only the attached guideline text — do not rely on general knowledge of GDP requirements."
 
-Related workflow: [SOP & Batch Record Review](/pharma-logistics-ai-playbook/workflows/sop-batch-record-review)
+**Watch for:** The AI filling in what it "believes" the guideline requires instead of what the attached text actually says — regulatory text should always be supplied directly, not recalled from the model's training data.
 
-### Supplier/Vendor Qualification File Gap Analysis
+## Mock Auditor Question Simulation
 
-Use this to check a supplier or 3PL qualification file against your required documentation set before renewal or requalification.
+**Use when:** Rehearsing responses to likely auditor questions ahead of an inspection, especially around a known prior finding.
 
-> "Here is our supplier qualification requirements list for [SUPPLIER/3PL TYPE]: [PASTE REQUIREMENTS]. Here is the qualification file we have on hand for [SUPPLIER NAME]: [PASTE OR LIST FILE CONTENTS]. Identify which required items are missing, expired, or not clearly addressed in the file. Do not assess whether the supplier is qualified overall — only report the documentation gaps."
+> "Simulate a GDP auditor who previously cited us for [prior finding]. Ask me a series of follow-up questions probing whether our corrective actions actually resolved the issue, based on our current SOP [attached] and our last 3 internal audit results [attached]. Push back if my answers are vague or don't match what's actually in the documents."
 
-Related workflow: [Supplier & Vendor Quality Assessment](/pharma-logistics-ai-playbook/workflows/supplier-vendor-quality-assessment)
+**Watch for:** Answers that sound polished but overstate what the documents actually support — treat this as rehearsal for accuracy, not for sounding confident.
 
-### CAPA Effectiveness Draft from Closed-Deviation Data
+## Batch Record Completeness Check
 
-Use this to draft an effectiveness-check summary from closed CAPA records, as a starting point for QA review rather than a finished conclusion.
+**Use when:** Reviewing a batch record against its SOP template for completeness before release review.
 
-> "Here is data on closed CAPA [CAPA ID], including the original deviation, the corrective actions taken, and deviation/incident data from the [TIME PERIOD] since closure: [PASTE DATA]. Draft an effectiveness-check summary that describes whether similar deviations have recurred since the CAPA was implemented, based only on the data provided. Do not conclude that the CAPA was effective or ineffective — present the recurrence data and let QA make that determination."
+> "Here is our SOP template listing required fields and sign-off points, and this completed batch record, both attached. Check whether every required field and sign-off point is present and completed. Flag any missing entries, blank fields, or inconsistencies between sections — do not assume a blank field is acceptable just because it's not flagged elsewhere."
 
-## A Note on Using These Prompts
+**Watch for:** The AI treating a blank or ambiguous field as acceptable by default — completeness checks should flag ambiguity, not resolve it silently.
 
-- These prompts produce drafts for QA review, not final records. Root cause determinations and disposition decisions must always come from a qualified human who reviewed the underlying evidence — never from the AI.
-- See [AI Governance for Logistics Teams: Validation Oversight](/pharma-logistics-ai-playbook/governance/validation-oversight) for how these outputs fit into a validated quality process.
-- See [When Deviation Root Causes Get Invented](/pharma-logistics-ai-playbook/stress-tests/deviation-root-causes-invented) for a detailed look at what goes wrong when this boundary isn't enforced.
-- Before relying on any of these templates in a live investigation or audit, review [Common Prompting Mistakes](/pharma-logistics-ai-playbook/stress-tests/prompting-mistakes) to avoid the failure patterns that most often produce unreliable output.
+## Stability Impact Technical Summary
 
-## Related Pages
+**Use when:** Organizing excursion data against stability study data to support (not make) a disposition decision.
 
-- **[AI for QA & Compliance Teams](/pharma-logistics-ai-playbook/roles/qa-compliance)** — The full set of workflows, intelligence playbooks, and prompts for quality teams.
-- **[AI Training for Audit Response Teams](/pharma-logistics-ai-playbook/featured-workflows/ai-training-cold-chain-operators)** — Scenario simulation workflows for regulatory inspection questions and deviation defense.
+> "Here is the excursion data (duration, temperature readings) for shipment [ID] and our stability study summary for product [name], both attached. Summarize how the excursion's cumulative time-out-of-refrigeration compares to the studied stability conditions. Describe the comparison only — do not state whether the product should be released, held, or rejected; that determination will be made by QA separately."
+
+**Watch for:** Any disposition-style language creeping into the summary — see [When Disposition Boundaries Get Blurred](/pharma-logistics-ai-playbook/stress-tests/disposition-boundaries-blurred) for the specific pattern to guard against.
+
+## Supplier Questionnaire Cross-Check
+
+**Use when:** Reviewing a supplier's completed quality questionnaire against required supporting evidence.
+
+> "Here is the supplier's completed quality questionnaire and their attached certifications, both attached, plus our internal record of complaints and deviations linked to this supplier over the past [timeframe]. Identify any questionnaire response that isn't supported by an attached document, and any historical issue from our internal record that isn't addressed in their response."
+
+**Watch for:** Accepting a self-reported certification claim without independently verifying it against the certifying body or a current certificate — the AI can flag inconsistency, but it cannot verify authenticity.
+
+## General Guidance for This Role
+
+- Never let an AI-drafted root cause, disposition summary, or audit response go directly into a record or in front of an auditor without a documented human review step.
+- Always supply the actual current version of any regulatory guideline, SOP, or study data you want the AI to reference — do not rely on the model's background knowledge of what a regulation "typically" requires.
+- Use explicit instructions to flag inconclusive or ambiguous findings rather than resolving them — ambiguity in your source data should produce ambiguity in the draft, not false certainty.
+
+## Related
+
+- [Field Role: QA and Compliance Teams](/pharma-logistics-ai-playbook/roles/qa-compliance)
+- [AI for Deviation and CAPA Documentation](/pharma-logistics-ai-playbook/workflows/deviation-capa-documentation)
+- [AI for GDP Audit Preparation](/pharma-logistics-ai-playbook/workflows/gdp-audit-preparation)
+- [AI for SOP and Batch Record Review](/pharma-logistics-ai-playbook/workflows/sop-batch-record-review)
