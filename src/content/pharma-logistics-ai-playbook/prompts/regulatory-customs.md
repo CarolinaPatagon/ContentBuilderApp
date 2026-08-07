@@ -1,46 +1,64 @@
-# Prompts for Regulatory & Customs Compliance
+# AI Prompts for Regulatory and Customs Teams
 
-Copy-ready starting points for the AI-assisted tasks regulatory and customs compliance teams run most often. Each prompt assumes you supply the actual current regulatory text, checklist, or bulletin as an attachment — never ask the AI to recall requirements from memory — and is paired here with the workflow guide that covers its governance considerations in depth.
+Ready-to-adapt prompt templates for regulatory affairs and customs compliance staff working on import/export review, GDP licensing, and cross-border regulatory monitoring. Always supply the actual current regulatory source text — never rely on an AI tool's general knowledge of what a market's requirements "are."
 
-### Shipment document cross-check against a customs checklist
+## Import Documentation Cross-Check
 
-Use this when you need to verify a shipment's paperwork against a destination market's import requirements before the shipment moves.
+**Use when:** Verifying a shipment's document set against a destination market's current import requirements before it moves.
 
-> Attached is our shipment document set for [product/shipment reference] and the current import checklist for [destination market]. Compare the documents against the attached checklist only — do not use any other knowledge about this market's requirements, and do not supplement the checklist from your own training. List every checklist item that is missing, expired, or inconsistent, and note anything present in the documents that the checklist does not address.
+> "Here is our shipment document set and the attached current import checklist for [destination market] for [product category]. Compare the documents against the checklist only — do not use any other knowledge about this market's requirements — and list every item that is missing, expired, or inconsistent."
 
-Related workflow: [Import/Export Compliance Review](/pharma-logistics-ai-playbook/workflows/import-export-compliance-review)
+**Watch for:** Treating a clean result as a clearance decision — this is a documentation check, not a customs clearance determination.
 
-### Market licensing requirement gap list
+## GDP License Application Gap Check
 
-Use this when researching wholesale distribution authorization or GDP licensing conditions for a new or existing market and you need to see what's covered versus missing.
+**Use when:** Preparing a wholesale distribution authorization or GDP license application for a new market.
 
-> Attached is our current distribution license documentation for [market] and the attached source text of [regulator name]'s wholesale/GDP licensing requirements. Compare our documentation against the attached requirements only. Produce a gap list: requirements met, requirements not yet met, and requirements where the documentation is ambiguous or unclear. Do not draw on general knowledge of what this market "typically" requires.
+> "Here is our current GDP license application package for [market], attached, and the current licensing requirement document from the local health authority, also attached. Compare the package against the requirements and list anything missing. Do not use general knowledge about this market's requirements — rely only on the attached source."
 
-Related workflow: [Market-Specific GDP Licensing](/pharma-logistics-ai-playbook/workflows/market-specific-gdp-licensing)
+**Watch for:** The AI filling gaps with plausible-sounding requirements not actually present in your attached source — always trace each stated requirement back to the document.
 
-### Distribution risk category structuring for DQ/PQ review
+## Regulatory Bulletin Impact Summary
 
-Use this when organizing design and performance qualification findings for a new distribution lane into a structured risk review.
+**Use when:** A health authority or customs agency publishes an update and you need to quickly understand what changed and what it affects.
 
-> Attached are the DQ/PQ documentation and deviation records for [lane/route reference]. Using only the attached material, group the findings into risk categories (e.g., temperature excursion risk, handoff/custody risk, documentation risk, packaging risk). For each category, list the supporting findings and flag any category where the attached documentation appears incomplete. Do not infer risk levels from general cold chain knowledge not present in the attached material.
+> "Here is the text of a new bulletin from [market's regulatory/customs authority], attached. Summarize what has changed compared to the prior requirement, and identify which of our active lanes, licenses, or shipment types in this market could be affected. Base the summary only on the attached bulletin text."
 
-Related workflow: [Distribution Risk Assessment (DQ/PQ)](/pharma-logistics-ai-playbook/workflows/distribution-risk-assessment-dqpq)
+**Watch for:** Missing the bulletin's effective date in the summary — always confirm the AI has explicitly stated when the change takes effect, not just what changed.
 
-### Regulatory bulletin impact summary
+## Cross-Border Monitoring Digest
 
-Use this when a customs or health-authority bulletin has been published and you need a first-pass read on what it changes for your active lanes.
+**Use when:** Producing a recurring internal briefing consolidating regulatory changes across multiple active markets.
 
-> Attached is a regulatory/customs bulletin dated [date] from [issuing authority] concerning [topic]. Summarize, using only the attached text, what has changed, which product categories or markets it applies to, and any stated effective dates. Then list open questions the bulletin raises that would need confirmation from the issuing authority or a qualified regulatory contact before we act on it.
+> "Here are this week's regulatory update sources for [list of markets], attached. For each market, summarize any change relevant to import requirements, GDP licensing, or customs procedures for our product categories. Flag anything that requires action on an active shipment, license renewal, or lane qualification. Use only the attached sources."
 
-Related workflow: [Cross-Border Regulatory Monitoring](/pharma-logistics-ai-playbook/workflows/cross-border-regulatory-monitoring)
+**Watch for:** A market with "no updates" being confused with a market that simply wasn't checked — confirm your source list actually covers every active market before treating a quiet week as good news.
 
-## A Note on Using These Prompts
+## Customs Hold Communication Drafting
 
-- Never rely on an AI's general knowledge of "what a market requires" — always supply the current source text as an attachment. Regulatory requirements change frequently, and general AI knowledge can be outdated without any indication that it is. See [AI Governance: Hidden Compliance Risks](/pharma-logistics-ai-playbook/governance/hidden-compliance-risks).
-- Licensing and classification determinations stay with a qualified human reviewer — these prompts produce a structured first pass, not a compliance decision. See [Validation & Oversight](/pharma-logistics-ai-playbook/governance/validation-oversight).
-- Treat a "no discrepancies found" or "no gaps found" result as a documentation check, not a clearance or approval decision.
-- Watch for the common failure patterns covered in [Prompting Mistakes](/pharma-logistics-ai-playbook/stress-tests/prompting-mistakes), particularly prompts that quietly invite the AI to fill gaps from general knowledge instead of the supplied source.
+**Use when:** Communicating with a customs broker or internal stakeholders about a shipment held pending regulatory review.
 
-## Related Pages
+> "Our shipment [ID] is held at customs in [market] pending [reason, e.g., permit verification]. Here is our current understanding of the requirement and the shipment's documentation, attached. Help me draft a clear status update for internal stakeholders describing the hold reason and next steps, without speculating about the outcome or timeline beyond what's actually confirmed."
 
-- **[AI for Regulatory & Customs Compliance Teams](/pharma-logistics-ai-playbook/roles/regulatory-customs)** — Role overview, workflows, and intelligence playbooks for regulatory and customs compliance teams.
+**Watch for:** Speculative timeline language ("this should clear within 24 hours") that isn't actually confirmed by the customs authority or broker.
+
+## License Renewal Tracking Summary
+
+**Use when:** Reviewing upcoming license renewal deadlines across a multi-market portfolio.
+
+> "Here is our current license tracking spreadsheet across all active markets, attached. Summarize which licenses are due for renewal in the next [timeframe], and flag any that are missing a confirmed renewal date or required supporting evidence based on the attached data."
+
+**Watch for:** Relying on this summary as the sole renewal-tracking mechanism — use it as a periodic check against an actively maintained calendar, not a replacement for one.
+
+## General Guidance for This Role
+
+- Regulatory and customs requirements change frequently and vary significantly by market — never ask an AI tool what a requirement "is" without supplying the actual current source document.
+- Treat every AI-generated compliance gap analysis as a starting point for verification, not a final compliance determination.
+- When in doubt about whether a regulatory source is current, verify directly with the issuing authority or your customs broker before acting on an AI-assisted summary.
+
+## Related
+
+- [Field Role: Regulatory and Customs Teams](/pharma-logistics-ai-playbook/roles/regulatory-customs)
+- [AI for Import/Export Compliance Review](/pharma-logistics-ai-playbook/workflows/import-export-compliance-review)
+- [AI for Market-Specific GDP Licensing](/pharma-logistics-ai-playbook/workflows/market-specific-gdp-licensing)
+- [AI for Cross-Border Regulatory Monitoring](/pharma-logistics-ai-playbook/workflows/cross-border-regulatory-monitoring)
