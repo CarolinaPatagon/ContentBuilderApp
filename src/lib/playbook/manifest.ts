@@ -91,7 +91,10 @@ export const SECTIONS: PlaybookSection[] = [
   },
 ];
 
-export const STANDALONE_PAGES: PlaybookLink[] = [{ slug: "ai-landscape", title: "AI Landscape" }];
+export const STANDALONE_PAGES: PlaybookLink[] = [
+  { slug: "ai-landscape", title: "AI Landscape" },
+  { slug: "about", title: "About" },
+];
 
 export function findSection(key: string): PlaybookSection | undefined {
   return SECTIONS.find((section) => section.key === key);

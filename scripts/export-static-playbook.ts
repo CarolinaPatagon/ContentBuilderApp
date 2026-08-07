@@ -79,13 +79,17 @@ function escapeHtml(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
-/** Relative href from the page at `fromRelDir` (relative to OUT_ROOT, "." for the home page) to `toRelPath` (also relative to OUT_ROOT, "" for home). */
+/** Relative href from the page at `fromRelDir` (relative to OUT_ROOT, "." for the home page) to
+ * `toRelPath` (also relative to OUT_ROOT, "" for home). Points at the literal index.html file
+ * rather than a bare directory — a directory-only href like "workflows/" only auto-resolves to
+ * index.html when a web server does that resolution (which is what testing via `npx serve` or a
+ * real static host does). Plain file:// browsing does no such thing, so the link must name the
+ * file explicitly to work with zero server. */
 function relFrom(fromRelDir: string, toRelPath: string): string {
   const fromAbs = path.resolve("/__root__", fromRelDir === "." ? "" : fromRelDir);
   const toAbs = path.resolve("/__root__", toRelPath);
-  let rel = path.relative(fromAbs, toAbs);
-  if (rel === "") rel = ".";
-  return `${rel.split(path.sep).join("/")}/`;
+  const rel = path.relative(fromAbs, toAbs).split(path.sep).join("/");
+  return rel === "" ? "index.html" : `${rel}/index.html`;
 }
 
 const BODY_LINK_RE = new RegExp(`href="${BASE}(/[^"]*)?"`, "g");
@@ -111,6 +115,62 @@ function renderBreadcrumbs(crumbs: Crumb[]): string {
       return `${sep}${inner}`;
     })
     .join("")}</nav>`;
+}
+
+const roleSection = findSection("roles");
+const workflowSection = findSection("workflows");
+const featuredSection = findSection("featured-workflows");
+const promptSection = findSection("prompts");
+const governanceSection = findSection("governance");
+
+const FOOTER_COLUMNS: { heading: string; links: { label: string; target: string }[] }[] = [
+  {
+    heading: "Core Sections",
+    links: [
+      ...(roleSection?.items.map((item) => ({ label: item.title, target: `roles/${item.slug}` })) ?? []),
+      { label: "Governance", target: "governance" },
+      { label: "AI Landscape", target: "ai-landscape" },
+      { label: "Stress Tests", target: "stress-tests" },
+      { label: "About", target: "about" },
+    ],
+  },
+  {
+    heading: "Workflows",
+    links: [
+      ...(workflowSection?.items.map((item) => ({ label: item.title, target: `workflows/${item.slug}` })) ?? []),
+      ...(featuredSection?.items.map((item) => ({
+        label: item.title,
+        target: `featured-workflows/${item.slug}`,
+      })) ?? []),
+    ],
+  },
+  {
+    heading: "Prompt Libraries",
+    links: [
+      { label: "AI Prompt Libraries", target: "prompts" },
+      ...(promptSection?.items.map((item) => ({ label: item.title, target: `prompts/${item.slug}` })) ?? []),
+    ],
+  },
+  {
+    heading: "Governance Resources",
+    links: [
+      { label: "AI Governance Framework", target: "governance" },
+      ...(governanceSection?.items.map((item) => ({ label: item.title, target: `governance/${item.slug}` })) ?? []),
+    ],
+  },
+];
+
+function renderFooter(fromRelDir: string): string {
+  const columns = FOOTER_COLUMNS.map((column) => {
+    const links = column.links
+      .map((link) => `<li><a href="${relFrom(fromRelDir, link.target)}">${escapeHtml(link.label)}</a></li>`)
+      .join("");
+    return `<div class="footer-col"><h2>${escapeHtml(column.heading)}</h2><ul>${links}</ul></div>`;
+  }).join("");
+  return `<footer class="site-footer">
+  <div class="footer-columns">${columns}</div>
+  <div class="footer-bottom">${escapeHtml(SITE_TITLE)} — a knowledge base for AI-assisted pharma cold chain logistics.</div>
+</footer>`;
 }
 
 function renderNav(fromRelDir: string): string {
@@ -229,7 +289,30 @@ ${opts.description ? `<meta name="description" content="${escapeHtml(opts.descri
     border-top: 1px solid var(--border);
     margin-top: 3rem;
   }
-  footer.site-footer .inner {
+  .footer-columns {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+  }
+  @media (min-width: 640px) { .footer-columns { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1024px) { .footer-columns { grid-template-columns: repeat(4, 1fr); } }
+  .footer-col h2 {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin: 0;
+  }
+  .footer-col ul { list-style: none; margin: 0.75rem 0 0; padding: 0; }
+  .footer-col li { margin: 0.5rem 0; }
+  .footer-col a { font-size: 0.875rem; color: var(--muted); }
+  .footer-col a:hover { color: var(--fg); }
+  .footer-bottom {
+    border-top: 1px solid var(--border);
     max-width: 72rem;
     margin: 0 auto;
     padding: 1.5rem;
@@ -246,9 +329,7 @@ ${opts.breadcrumbsHtml}
 ${opts.bodyHtml}
 </article>
 </main>
-<footer class="site-footer">
-  <div class="inner">${escapeHtml(SITE_TITLE)} — a knowledge base for AI-assisted pharma cold chain logistics.</div>
-</footer>
+${renderFooter(opts.fromRelDir)}
 </body>
 </html>
 `;

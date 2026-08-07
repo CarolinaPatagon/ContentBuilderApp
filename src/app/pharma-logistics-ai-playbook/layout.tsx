@@ -1,7 +1,49 @@
 import Link from "next/link";
-import { SECTIONS, STANDALONE_PAGES } from "@/lib/playbook/manifest";
+import { SECTIONS, STANDALONE_PAGES, findSection } from "@/lib/playbook/manifest";
 
 const BASE = "/pharma-logistics-ai-playbook";
+
+const roles = findSection("roles");
+const workflows = findSection("workflows");
+const featuredWorkflows = findSection("featured-workflows");
+const prompts = findSection("prompts");
+const governance = findSection("governance");
+
+const footerColumns = [
+  {
+    heading: "Core Sections",
+    links: [
+      ...(roles?.items.map((item) => ({ label: item.title, href: `${BASE}/roles/${item.slug}` })) ?? []),
+      { label: "Governance", href: `${BASE}/governance` },
+      { label: "AI Landscape", href: `${BASE}/ai-landscape` },
+      { label: "Stress Tests", href: `${BASE}/stress-tests` },
+    ],
+  },
+  {
+    heading: "Workflows",
+    links: [
+      ...(workflows?.items.map((item) => ({ label: item.title, href: `${BASE}/workflows/${item.slug}` })) ?? []),
+      ...(featuredWorkflows?.items.map((item) => ({
+        label: item.title,
+        href: `${BASE}/featured-workflows/${item.slug}`,
+      })) ?? []),
+    ],
+  },
+  {
+    heading: "Prompt Libraries",
+    links: [
+      { label: "AI Prompt Libraries", href: `${BASE}/prompts` },
+      ...(prompts?.items.map((item) => ({ label: item.title, href: `${BASE}/prompts/${item.slug}` })) ?? []),
+    ],
+  },
+  {
+    heading: "Governance Resources",
+    links: [
+      { label: "AI Governance Framework", href: `${BASE}/governance` },
+      ...(governance?.items.map((item) => ({ label: item.title, href: `${BASE}/governance/${item.slug}` })) ?? []),
+    ],
+  },
+];
 
 export default function PlaybookLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -35,8 +77,30 @@ export default function PlaybookLayout({ children }: { children: React.ReactNode
       </header>
       <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">{children}</main>
       <footer className="border-t border-neutral-200">
-        <div className="mx-auto max-w-5xl px-6 py-6 text-xs text-neutral-500">
-          Pharma Logistics AI Playbook — a knowledge base for AI-assisted pharma cold chain logistics.
+        <div className="mx-auto max-w-6xl px-6 py-10">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-4">
+            {footerColumns.map((column) => (
+              <div key={column.heading}>
+                <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                  {column.heading}
+                </h2>
+                <ul className="mt-3 space-y-2">
+                  {column.links.map((link) => (
+                    <li key={link.href}>
+                      <Link href={link.href} className="text-sm text-neutral-600 hover:text-neutral-900">
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="border-t border-neutral-200">
+          <div className="mx-auto max-w-6xl px-6 py-6 text-xs text-neutral-500">
+            Pharma Logistics AI Playbook — a knowledge base for AI-assisted pharma cold chain logistics.
+          </div>
         </div>
       </footer>
     </div>
