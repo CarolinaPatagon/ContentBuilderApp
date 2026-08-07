@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "export:playbook": "tsx scripts/export-static-playbook.ts"
+    "export:playbook": "tsx scripts/export-static-playbook.ts",
+    "generate:dates": "tsx scripts/generate-content-dates.ts",
+    "generate:llms-txt": "tsx scripts/generate-llms-txt.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",

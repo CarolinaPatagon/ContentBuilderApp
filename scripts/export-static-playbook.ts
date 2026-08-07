@@ -12,11 +12,21 @@ import fs from "node:fs";
 import path from "node:path";
 import { marked } from "marked";
 import { SECTIONS, STANDALONE_PAGES, findSection, type PlaybookSection } from "../src/lib/playbook/manifest";
+import { getPageDates } from "../src/lib/playbook/dates";
+import { SITE_URL } from "../src/lib/site-config";
 
 const BASE = "/pharma-logistics-ai-playbook";
 const SITE_TITLE = "Pharma Logistics AI Playbook";
-const OUT_ROOT = path.join(process.cwd(), "static-export", "pharma-logistics-ai-playbook");
+const EXPORT_ROOT = path.join(process.cwd(), "static-export");
+const OUT_ROOT = path.join(EXPORT_ROOT, "pharma-logistics-ai-playbook");
 const CONTENT_ROOT = path.join(process.cwd(), "src/content/pharma-logistics-ai-playbook");
+
+/** Absolute URL for a page — used only for canonical/OG/JSON-LD/sitemap tags, which require
+ * absolute URLs by spec. Assumes this exported folder becomes the site root at SITE_URL; if
+ * you deploy it under a different domain, set NEXT_PUBLIC_SITE_URL before running this script. */
+function absoluteUrl(slugParts: string[]): string {
+  return `${SITE_URL}${BASE}${slugParts.length ? `/${slugParts.join("/")}` : ""}`;
+}
 
 // Mirrors src/lib/playbook/content.ts, minus the `server-only` guard (irrelevant to a plain
 // Node script, and that package throws unconditionally outside Next's server compilation).
@@ -105,6 +115,19 @@ function rewriteBodyLinks(html: string, fromRelDir: string): string {
 
 type Crumb = { label: string; href?: string };
 
+function breadcrumbJsonLd(crumbs: Crumb[]): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.label,
+      ...(crumb.href ? { item: crumb.href } : {}),
+    })),
+  };
+}
+
 function renderBreadcrumbs(crumbs: Crumb[]): string {
   return `<nav aria-label="Breadcrumb" class="breadcrumbs">${crumbs
     .map((crumb, index) => {
@@ -188,12 +211,26 @@ function renderNav(fromRelDir: string): string {
 </header>`;
 }
 
+function jsonLdScript(data: Record<string, unknown>): string {
+  return `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
+}
+
+const SITE_JSON_LD = [
+  { "@context": "https://schema.org", "@type": "WebSite", name: SITE_TITLE, url: `${SITE_URL}${BASE}` },
+  { "@context": "https://schema.org", "@type": "Organization", name: SITE_TITLE, url: `${SITE_URL}${BASE}` },
+]
+  .map(jsonLdScript)
+  .join("\n");
+
 const PAGE_TEMPLATE = (opts: {
   title: string;
   description: string;
   fromRelDir: string;
+  canonical: string;
   breadcrumbsHtml: string;
   bodyHtml: string;
+  jsonLdHtml: string;
+  lastUpdatedHtml?: string;
 }) => `<!doctype html>
 <html lang="en">
 <head>
@@ -201,6 +238,17 @@ const PAGE_TEMPLATE = (opts: {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${escapeHtml(opts.title)}</title>
 ${opts.description ? `<meta name="description" content="${escapeHtml(opts.description)}" />` : ""}
+<link rel="canonical" href="${opts.canonical}" />
+<meta property="og:title" content="${escapeHtml(opts.title)}" />
+${opts.description ? `<meta property="og:description" content="${escapeHtml(opts.description)}" />` : ""}
+<meta property="og:url" content="${opts.canonical}" />
+<meta property="og:site_name" content="${escapeHtml(SITE_TITLE)}" />
+<meta property="og:type" content="article" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="${escapeHtml(opts.title)}" />
+${opts.description ? `<meta name="twitter:description" content="${escapeHtml(opts.description)}" />` : ""}
+${SITE_JSON_LD}
+${opts.jsonLdHtml}
 <style>
   :root {
     color-scheme: light dark;
@@ -285,6 +333,7 @@ ${opts.description ? `<meta name="description" content="${escapeHtml(opts.descri
   .section-list { list-style: none; padding: 0; margin: 1.5rem 0; }
   .section-list li { margin: 0.6rem 0; }
   .section-list a { font-weight: 500; }
+  .last-updated { margin-top: 2.5rem; border-top: 1px solid var(--border); padding-top: 1rem; font-size: 0.75rem; color: var(--muted); }
   footer.site-footer {
     border-top: 1px solid var(--border);
     margin-top: 3rem;
@@ -327,6 +376,7 @@ ${renderNav(opts.fromRelDir)}
 ${opts.breadcrumbsHtml}
 <article>
 ${opts.bodyHtml}
+${opts.lastUpdatedHtml ?? ""}
 </article>
 </main>
 ${renderFooter(opts.fromRelDir)}
@@ -353,6 +403,7 @@ function renderSectionIndex(section: PlaybookSection, fromRelDir: string): strin
 }
 
 let pageCount = 0;
+const builtSlugs: string[][] = [];
 
 function buildPage(slugParts: string[], relDir: string) {
   const page = loadMarkdownPage(slugParts);
@@ -360,32 +411,71 @@ function buildPage(slugParts: string[], relDir: string) {
 
   if (page) {
     const crumbs: Crumb[] = [{ label: "Home", href: relFrom(relDir, "") }];
-    if (section) crumbs.push({ label: section.title, href: relFrom(relDir, section.key) });
-    if (slugParts.length > 0) crumbs.push({ label: page.title });
+    const absoluteCrumbs: Crumb[] = [{ label: "Home", href: absoluteUrl([]) }];
+    if (section) {
+      crumbs.push({ label: section.title, href: relFrom(relDir, section.key) });
+      absoluteCrumbs.push({ label: section.title, href: absoluteUrl([section.key]) });
+    }
+    if (slugParts.length > 0) {
+      crumbs.push({ label: page.title });
+      absoluteCrumbs.push({ label: page.title });
+    }
+    const canonical = absoluteUrl(slugParts);
+    const dates = getPageDates(slugParts);
+    const jsonLdHtml = [
+      slugParts.length > 0 ? breadcrumbJsonLd(absoluteCrumbs) : null,
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: page.title,
+        description: page.descriptionText || undefined,
+        url: canonical,
+        inLanguage: "en",
+        isPartOf: { "@type": "WebSite", name: SITE_TITLE, url: `${SITE_URL}${BASE}` },
+        ...(dates ? { datePublished: dates.created, dateModified: dates.modified } : {}),
+      },
+    ]
+      .filter((x): x is Record<string, unknown> => x !== null)
+      .map(jsonLdScript)
+      .join("\n");
 
     const html = PAGE_TEMPLATE({
       title: slugParts.length === 0 ? page.title : `${page.title} | ${SITE_TITLE}`,
       description: page.descriptionText,
       fromRelDir: relDir,
+      canonical,
       breadcrumbsHtml: slugParts.length > 0 ? renderBreadcrumbs(crumbs) : "",
       bodyHtml: rewriteBodyLinks(page.html, relDir),
+      jsonLdHtml,
+      lastUpdatedHtml: dates
+        ? `<p class="last-updated">Last updated ${new Date(dates.modified).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}</p>`
+        : undefined,
     });
     writePage(relDir, html);
     pageCount++;
+    builtSlugs.push(slugParts);
     return;
   }
 
   const listedSection = slugParts.length === 1 ? findSection(slugParts[0]) : undefined;
   if (listedSection) {
+    const canonical = absoluteUrl(slugParts);
+    const jsonLdHtml = breadcrumbJsonLd([
+      { label: "Home", href: absoluteUrl([]) },
+      { label: listedSection.title },
+    ]);
     const html = PAGE_TEMPLATE({
       title: `${listedSection.title} | ${SITE_TITLE}`,
       description: listedSection.description,
       fromRelDir: relDir,
+      canonical,
       breadcrumbsHtml: renderBreadcrumbs([{ label: "Home", href: relFrom(relDir, "") }, { label: listedSection.title }]),
       bodyHtml: renderSectionIndex(listedSection, relDir),
+      jsonLdHtml: jsonLdScript(jsonLdHtml),
     });
     writePage(relDir, html);
     pageCount++;
+    builtSlugs.push(slugParts);
     return;
   }
 
@@ -411,7 +501,61 @@ function main() {
     }
   }
 
+  writeSitemap();
+  writeRobotsTxt();
+  copyLlmsTxt();
+
   console.log(`✓ Exported ${pageCount} static HTML pages to ${path.relative(process.cwd(), OUT_ROOT)}`);
+}
+
+/** robots.txt, sitemap.xml, and llms.txt are written at EXPORT_ROOT (siblings of the
+ * pharma-logistics-ai-playbook folder) — these files must live at the domain root per their
+ * respective specs, so this assumes the exported folder becomes the site root at SITE_URL.
+ * If instead you're mounting this content under an existing site, merge these into that
+ * site's own root-level files rather than uploading them as-is. */
+function writeSitemap() {
+  const urls = builtSlugs
+    .map((slugParts) => {
+      const loc = absoluteUrl(slugParts);
+      const dates = getPageDates(slugParts);
+      const lastmod = dates ? `\n<lastmod>${dates.modified}</lastmod>` : "";
+      return `<url>\n<loc>${loc}</loc>${lastmod}\n</url>`;
+    })
+    .join("\n");
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  fs.writeFileSync(path.join(EXPORT_ROOT, "sitemap.xml"), xml, "utf-8");
+}
+
+const AI_CRAWLER_USER_AGENTS = [
+  "GPTBot",
+  "ChatGPT-User",
+  "ClaudeBot",
+  "Claude-Web",
+  "anthropic-ai",
+  "PerplexityBot",
+  "Google-Extended",
+  "CCBot",
+  "Applebot-Extended",
+];
+
+function writeRobotsTxt() {
+  const lines = [
+    "User-Agent: *",
+    "Allow: /",
+    "",
+    ...AI_CRAWLER_USER_AGENTS.flatMap((ua) => [`User-Agent: ${ua}`, `Allow: ${BASE}`, ""]),
+    `Sitemap: ${SITE_URL}/sitemap.xml`,
+  ];
+  fs.writeFileSync(path.join(EXPORT_ROOT, "robots.txt"), `${lines.join("\n")}\n`, "utf-8");
+}
+
+function copyLlmsTxt() {
+  const src = path.join(process.cwd(), "public/llms.txt");
+  if (!fs.existsSync(src)) {
+    console.log("  (skipped llms.txt — run `npm run generate:llms-txt` first)");
+    return;
+  }
+  fs.copyFileSync(src, path.join(EXPORT_ROOT, "llms.txt"));
 }
 
 main();

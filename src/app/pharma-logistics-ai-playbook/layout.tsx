@@ -1,7 +1,24 @@
 import Link from "next/link";
 import { SECTIONS, STANDALONE_PAGES, findSection } from "@/lib/playbook/manifest";
+import { SITE_URL } from "@/lib/site-config";
 
 const BASE = "/pharma-logistics-ai-playbook";
+const SITE_TITLE = "Pharma Logistics AI Playbook";
+
+const siteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_TITLE,
+  url: `${SITE_URL}${BASE}`,
+  description: "A knowledge base documenting how AI is used in GDP/GxP-regulated pharma cold chain logistics.",
+};
+
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE_TITLE,
+  url: `${SITE_URL}${BASE}`,
+};
 
 const roles = findSection("roles");
 const workflows = findSection("workflows");
@@ -48,10 +65,20 @@ const footerColumns = [
 export default function PlaybookLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-white text-neutral-900">
+      <script
+        type="application/ld+json"
+        // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+      />
       <header className="border-b border-neutral-200">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <Link href={BASE} className="text-lg font-semibold tracking-tight">
-            Pharma Logistics AI Playbook
+            {SITE_TITLE}
           </Link>
           <nav aria-label="Primary" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
             {SECTIONS.map((section) => (
@@ -99,7 +126,7 @@ export default function PlaybookLayout({ children }: { children: React.ReactNode
         </div>
         <div className="border-t border-neutral-200">
           <div className="mx-auto max-w-6xl px-6 py-6 text-xs text-neutral-500">
-            Pharma Logistics AI Playbook — a knowledge base for AI-assisted pharma cold chain logistics.
+            {SITE_TITLE} — a knowledge base for AI-assisted pharma cold chain logistics.
           </div>
         </div>
       </footer>

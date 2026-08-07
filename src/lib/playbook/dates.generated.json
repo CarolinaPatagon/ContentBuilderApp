@@ -1,0 +1,166 @@
+{
+  "about": {
+    "modified": "2026-08-07T08:18:39+00:00",
+    "created": "2026-08-07T08:15:10+00:00"
+  },
+  "ai-landscape": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "featured-workflows/ai-training-cold-chain-operators": {
+    "modified": "2026-08-07T07:36:34+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "featured-workflows/cold-chain-launch-readiness": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "governance/ai-policy-template": {
+    "modified": "2026-08-07T07:36:34+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "governance/consumer-ai-limitations": {
+    "modified": "2026-08-07T07:36:34+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "governance/hidden-compliance-risks": {
+    "modified": "2026-08-07T07:36:34+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "governance": {
+    "modified": "2026-08-07T07:48:11+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "governance/shadow-ai-risks": {
+    "modified": "2026-08-07T07:48:11+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "governance/validation-oversight": {
+    "modified": "2026-08-07T07:32:05+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "prompts/cold-chain-operations": {
+    "modified": "2026-08-07T07:39:24+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "prompts/distribution-3pl": {
+    "modified": "2026-08-07T07:41:37+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "prompts/qa-compliance": {
+    "modified": "2026-08-07T07:40:42+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "prompts/regulatory-customs": {
+    "modified": "2026-08-07T07:42:14+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "roles/cold-chain-operations": {
+    "modified": "2026-08-07T06:58:24+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "roles/distribution-3pl": {
+    "modified": "2026-08-07T06:58:24+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "roles/qa-compliance": {
+    "modified": "2026-08-07T06:58:24+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "roles/regulatory-customs": {
+    "modified": "2026-08-07T06:58:24+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "stress-tests/carrier-risk-hallucinated-history": {
+    "modified": "2026-08-07T07:37:32+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "stress-tests/consumer-ai-governance-problems": {
+    "modified": "2026-08-07T07:38:05+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "stress-tests/deviation-root-causes-invented": {
+    "modified": "2026-08-07T07:36:34+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "stress-tests/disposition-boundaries-blurred": {
+    "modified": "2026-08-07T07:37:32+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "stress-tests": {
+    "modified": "2026-08-07T07:36:34+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "stress-tests/prompting-mistakes": {
+    "modified": "2026-08-07T07:37:32+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "workflows/3pl-warehouse-qualification": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "workflows/carrier-risk-assessment": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "workflows/cold-chain-risk-monitoring": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "workflows/cross-border-regulatory-monitoring": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "workflows/deviation-capa-documentation": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "workflows/distribution-risk-assessment-dqpq": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "workflows/gdp-audit-preparation": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "workflows/import-export-compliance-review": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "workflows/lean-distribution-network-launch": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "workflows/market-specific-gdp-licensing": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "workflows/packaging-container-qualification": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "workflows/shipping-lane-qualification": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "workflows/sop-batch-record-review": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "workflows/stability-impact-assessment": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "workflows/supplier-vendor-quality-assessment": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  },
+  "workflows/temperature-excursion-investigation": {
+    "modified": "2026-08-07T08:04:12+00:00",
+    "created": "2026-08-07T06:51:23+00:00"
+  }
+}
