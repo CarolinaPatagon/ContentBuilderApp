@@ -9,7 +9,7 @@ export default function PlaybookLayout({ children }: { children: React.ReactNode
       <header className="border-b border-neutral-200">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <Link href={BASE} className="text-lg font-semibold tracking-tight">
-            Cold Chain AI Playbook
+            Pharma Logistics AI Playbook
           </Link>
           <nav aria-label="Primary" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
             {SECTIONS.map((section) => (
@@ -36,7 +36,7 @@ export default function PlaybookLayout({ children }: { children: React.ReactNode
       <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">{children}</main>
       <footer className="border-t border-neutral-200">
         <div className="mx-auto max-w-5xl px-6 py-6 text-xs text-neutral-500">
-          Cold Chain AI Playbook — a knowledge base for AI-assisted pharma cold chain logistics.
+          Pharma Logistics AI Playbook — a knowledge base for AI-assisted pharma cold chain logistics.
         </div>
       </footer>
     </div>

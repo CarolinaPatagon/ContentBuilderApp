@@ -28,8 +28,11 @@ function extractDescription(bodyAfterTitle: string): string {
     .find((block) => block.length > 0 && !block.startsWith("#"));
   if (!firstParagraph) return "";
   const plain = firstParagraph
+    .replace(/^[-*+>]\s+/, "")
     .replace(/\[(.*?)\]\(.*?\)/g, "$1")
-    .replace(/[*_`>#-]/g, "")
+    .replace(/(\*\*|__)(.*?)\1/g, "$2")
+    .replace(/(\*|_)(.*?)\1/g, "$2")
+    .replace(/`/g, "")
     .replace(/\s+/g, " ")
     .trim();
   return plain.length > 160 ? `${plain.slice(0, 157)}…` : plain;

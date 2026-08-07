@@ -5,7 +5,7 @@ import { loadMarkdownPage } from "@/lib/playbook/content";
 import { findSection } from "@/lib/playbook/manifest";
 
 const BASE = "/pharma-logistics-ai-playbook";
-const SITE_TITLE = "Cold Chain AI Playbook";
+const SITE_TITLE = "Pharma Logistics AI Playbook";
 
 type Props = {
   params: Promise<{ slug?: string[] }>;
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = loadMarkdownPage(slugParts);
   if (page) {
     return {
-      title: `${page.title} | ${SITE_TITLE}`,
+      title: slugParts.length === 0 ? page.title : `${page.title} | ${SITE_TITLE}`,
       description: page.descriptionText || undefined,
     };
   }
