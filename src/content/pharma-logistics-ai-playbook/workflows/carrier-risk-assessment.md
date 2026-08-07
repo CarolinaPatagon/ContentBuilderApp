@@ -31,7 +31,7 @@ Carrier performance data is often scattered across delivery reports, excursion l
 |---|---|---|
 | Claude / ChatGPT / Gemini (enterprise tier) | Strong at synthesizing pasted performance data into a clear narrative | Never rely on the model's background knowledge of a specific carrier's history — data must be supplied directly |
 | TMS platforms with analytics | Native performance dashboards, some with AI summarization | Data is already governed within the TMS environment |
-| Domain-specific logistics AI platforms | An emerging, still-maturing category; some offer carrier scorecarding features | Request evidence of how carrier data is sourced and validated before trusting scores |
+| [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) | Purpose-built pharma logistics software designed to keep transport safe, compliant, and traceable across the pharmaceutical supply chain | Request evidence of how carrier data is sourced and validated before trusting scores |
 
 ## Related Workflows
 

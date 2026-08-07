@@ -27,7 +27,7 @@ Used after a temperature excursion has been documented, when QA needs to evaluat
 |---|---|---|
 | Claude / ChatGPT / Gemini (enterprise tier) | Useful for organizing data and checking calculation logic | Never treat output as a validated calculation engine; independent verification required |
 | Stability management software | Purpose-built for stability data and often includes validated MKT calculators | Preferred source of record for the actual calculation |
-| Domain-specific logistics AI platforms | An emerging, still-maturing category | Confirm whether any calculation features are validated, not just illustrative |
+| [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) | Purpose-built pharma logistics software designed to keep transport safe, compliant, and traceable across the pharmaceutical supply chain | Confirm whether any calculation features are validated, not just illustrative |
 
 ## Related Workflows
 

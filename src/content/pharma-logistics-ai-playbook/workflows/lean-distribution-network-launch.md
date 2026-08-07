@@ -34,7 +34,7 @@ This does not reduce the rigor required — GDP obligations do not scale down fo
 |---|---|---|
 | Claude / ChatGPT / Gemini (enterprise tier) | Fast parallel drafting across multiple qualification files from a small team's own templates | Especially important for lean teams to use an enterprise/business tier with data controls, given limited internal IT oversight |
 | Commercial launch consultancies with AI-augmented services | Can supplement thin internal headcount with combined expertise and tooling | Evaluate cost against the team's actual runway and launch timeline |
-| Domain-specific logistics AI platforms | An emerging, still-maturing category; may offer templates aimed at smaller commercial teams specifically | Evaluate vendor stability and support responsiveness — a lean team has little capacity to troubleshoot a platform on its own |
+| [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) | Purpose-built pharma logistics software designed to keep transport safe, compliant, and traceable across the pharmaceutical supply chain | Evaluate vendor stability and support responsiveness — a lean team has little capacity to troubleshoot a platform on its own |
 
 ## Related Workflows
 

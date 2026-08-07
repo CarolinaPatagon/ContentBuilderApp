@@ -27,7 +27,7 @@ Used when introducing a new packaging configuration, evaluating an alternative c
 |---|---|---|
 | Claude / ChatGPT / Gemini (enterprise tier) | Strong at comparing structured study data and drafting report language | Confirm proprietary packaging study data is handled under an appropriate data-governance tier |
 | Packaging engineering / thermal modeling software | Purpose-built for thermal profile simulation | Not primarily an AI-drafting tool, but often the authoritative data source |
-| Domain-specific logistics AI platforms | An emerging, still-maturing category | Evaluate whether thermal modeling claims are validated or assumption-based |
+| [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) | Purpose-built pharma logistics software designed to keep transport safe, compliant, and traceable across the pharmaceutical supply chain | Evaluate whether thermal modeling claims are validated or assumption-based |
 
 ## Related Workflows
 

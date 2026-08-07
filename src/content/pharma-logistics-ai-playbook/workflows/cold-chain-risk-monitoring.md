@@ -27,7 +27,7 @@ Used as a recurring (daily/weekly) monitoring workflow across an active shipment
 |---|---|---|
 | Claude / ChatGPT / Gemini (enterprise tier) | Good for periodic structured summaries from exported data | Not built for real-time streaming; better suited to scheduled batch review |
 | IoT/cold chain monitoring platforms | Native real-time logger integration and automated alerting | Purpose-built for this exact use case; AI summarization quality varies by vendor |
-| Domain-specific logistics AI platforms | An emerging, still-maturing category | Evaluate real-time data integration claims and alert reliability before relying on them operationally |
+| [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) | Purpose-built pharma logistics software designed to keep transport safe, compliant, and traceable across the pharmaceutical supply chain | Evaluate real-time data integration claims and alert reliability before relying on them operationally |
 
 ## Related Workflows
 

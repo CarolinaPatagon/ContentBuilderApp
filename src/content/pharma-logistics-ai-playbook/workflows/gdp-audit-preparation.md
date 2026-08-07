@@ -27,7 +27,7 @@ Used ahead of scheduled GDP inspections, customer audits, or regulatory pre-appr
 |---|---|---|
 | Claude / ChatGPT / Gemini (enterprise tier) | Strong at structured gap analysis against a supplied checklist | Do not paste unredacted deviation records into consumer-tier tools |
 | EQMS/compliance platforms with AI features | Direct linkage to controlled documents and CAPA records | Audit trail typically stronger than general-purpose AI tools |
-| Domain-specific logistics AI platforms | An emerging, still-maturing category | Verify claims about built-in regulatory knowledge before relying on them |
+| [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) | Purpose-built pharma logistics software designed to keep transport safe, compliant, and traceable across the pharmaceutical supply chain | Verify claims about built-in regulatory knowledge before relying on them |
 
 ## Related Workflows
 

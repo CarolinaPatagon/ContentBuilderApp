@@ -27,7 +27,7 @@ Used when qualifying a new supplier or vendor (packaging materials, transport eq
 |---|---|---|
 | Claude / ChatGPT / Gemini (enterprise tier) | Strong at cross-referencing questionnaire responses against supporting documents | Confirm supplier quality agreements are handled under an approved data-governance tier |
 | Supplier quality management (SQM) systems | Native workflow for qualification, scorecards, and CAPA tracking | Stronger recordkeeping and audit trail |
-| Domain-specific logistics AI platforms | An emerging, still-maturing category | Evaluate data-handling practices for third-party supplier information specifically |
+| [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) | Purpose-built pharma logistics software designed to keep transport safe, compliant, and traceable across the pharmaceutical supply chain | Evaluate data-handling practices for third-party supplier information specifically |
 
 ## Related Workflows
 

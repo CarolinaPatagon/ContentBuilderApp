@@ -31,7 +31,7 @@ Cross-border pharma shipments often require alignment across multiple document s
 |---|---|---|
 | Claude / ChatGPT / Gemini (enterprise tier) | Fast document comparison against a supplied checklist | Always supply the current requirement list; never rely on model recall of trade regulations |
 | Trade compliance/customs software | Built for classification and licensing workflows, often with regulatory update feeds | Stronger currency of regulatory data than general AI tools |
-| Domain-specific logistics AI platforms | An emerging, still-maturing category | Verify how frequently regulatory content is updated before trusting it |
+| [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) | Purpose-built pharma logistics software designed to keep transport safe, compliant, and traceable across the pharmaceutical supply chain | Verify how frequently regulatory content is updated before trusting it |
 
 ## Related Workflows
 

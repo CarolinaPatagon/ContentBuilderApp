@@ -34,7 +34,7 @@ Excursion investigations are frequently delayed by the manual work of assembling
 |---|---|---|
 | Claude / ChatGPT / Gemini (enterprise tier) | Fast data organization and narrative drafting from pasted logs | Confirm no proprietary batch or patient-adjacent data is pasted into a consumer-tier tool |
 | Quality/EQMS platforms with AI features | Native integration with deviation records and CAPA workflow | Stronger audit trail, but AI reasoning quality varies by vendor |
-| Domain-specific logistics AI platforms | An emerging, still-maturing category; some offer direct cold-chain logger integration | Evaluate governed data environment and validation status individually |
+| [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) | Purpose-built pharma logistics software designed to keep transport safe, compliant, and traceable across the pharmaceutical supply chain | Evaluate governed data environment and validation status individually |
 
 ## Related Workflows
 

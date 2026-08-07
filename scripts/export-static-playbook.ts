@@ -4,10 +4,9 @@
  *
  * Run with: npm run export:playbook
  *
- * Deploy the contents of static-export/ so that the "pharma-logistics-ai-playbook" folder
- * lands at that same path on the target domain (e.g. upload static-export/pharma-logistics-ai-playbook
- * as https://yourdomain.com/pharma-logistics-ai-playbook/) — the content's internal links are
- * absolute paths under that prefix.
+ * All internal links are relative, so the exported "pharma-logistics-ai-playbook" folder is
+ * fully portable: open static-export/pharma-logistics-ai-playbook/index.html directly in a
+ * browser to click around locally, or upload the folder to any path on any static host.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -80,6 +79,26 @@ function escapeHtml(s: string): string {
     .replace(/"/g, "&quot;");
 }
 
+/** Relative href from the page at `fromRelDir` (relative to OUT_ROOT, "." for the home page) to `toRelPath` (also relative to OUT_ROOT, "" for home). */
+function relFrom(fromRelDir: string, toRelPath: string): string {
+  const fromAbs = path.resolve("/__root__", fromRelDir === "." ? "" : fromRelDir);
+  const toAbs = path.resolve("/__root__", toRelPath);
+  let rel = path.relative(fromAbs, toAbs);
+  if (rel === "") rel = ".";
+  return `${rel.split(path.sep).join("/")}/`;
+}
+
+const BODY_LINK_RE = new RegExp(`href="${BASE}(/[^"]*)?"`, "g");
+
+/** Rewrites the absolute /pharma-logistics-ai-playbook/... hrefs baked into the rendered
+ * Markdown body into paths relative to the page currently being built. */
+function rewriteBodyLinks(html: string, fromRelDir: string): string {
+  return html.replace(BODY_LINK_RE, (_match, subpath: string | undefined) => {
+    const target = (subpath ?? "").replace(/^\/+/, "").replace(/\/+$/, "");
+    return `href="${relFrom(fromRelDir, target)}"`;
+  });
+}
+
 type Crumb = { label: string; href?: string };
 
 function renderBreadcrumbs(crumbs: Crumb[]): string {
@@ -94,22 +113,28 @@ function renderBreadcrumbs(crumbs: Crumb[]): string {
     .join("")}</nav>`;
 }
 
-function renderNav(): string {
+function renderNav(fromRelDir: string): string {
   const sectionLinks = SECTIONS.map(
-    (section) => `<a href="${BASE}/${section.key}/">${escapeHtml(section.title)}</a>`
+    (section) => `<a href="${relFrom(fromRelDir, section.key)}">${escapeHtml(section.title)}</a>`
   ).join("");
   const standaloneLinks = STANDALONE_PAGES.map(
-    (page) => `<a href="${BASE}/${page.slug}/">${escapeHtml(page.title)}</a>`
+    (page) => `<a href="${relFrom(fromRelDir, page.slug)}">${escapeHtml(page.title)}</a>`
   ).join("");
   return `<header class="site-header">
   <div class="site-header-inner">
-    <a href="${BASE}/" class="brand">${escapeHtml(SITE_TITLE)}</a>
+    <a href="${relFrom(fromRelDir, "")}" class="brand">${escapeHtml(SITE_TITLE)}</a>
     <nav aria-label="Primary" class="primary-nav">${sectionLinks}${standaloneLinks}</nav>
   </div>
 </header>`;
 }
 
-const PAGE_TEMPLATE = (opts: { title: string; description: string; breadcrumbsHtml: string; bodyHtml: string }) => `<!doctype html>
+const PAGE_TEMPLATE = (opts: {
+  title: string;
+  description: string;
+  fromRelDir: string;
+  breadcrumbsHtml: string;
+  bodyHtml: string;
+}) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -214,7 +239,7 @@ ${opts.description ? `<meta name="description" content="${escapeHtml(opts.descri
 </style>
 </head>
 <body>
-${renderNav()}
+${renderNav(opts.fromRelDir)}
 <main>
 ${opts.breadcrumbsHtml}
 <article>
@@ -234,11 +259,11 @@ function writePage(relDir: string, html: string) {
   fs.writeFileSync(path.join(dir, "index.html"), html, "utf-8");
 }
 
-function renderSectionIndex(section: PlaybookSection): string {
+function renderSectionIndex(section: PlaybookSection, fromRelDir: string): string {
   const items = section.items
     .map(
       (item) =>
-        `<li><a href="${BASE}/${section.key}/${item.slug}/">${escapeHtml(item.title)}</a></li>`
+        `<li><a href="${relFrom(fromRelDir, `${section.key}/${item.slug}`)}">${escapeHtml(item.title)}</a></li>`
     )
     .join("");
   return `<h1>${escapeHtml(section.title)}</h1>
@@ -253,15 +278,16 @@ function buildPage(slugParts: string[], relDir: string) {
   const section = slugParts.length === 2 ? findSection(slugParts[0]) : undefined;
 
   if (page) {
-    const crumbs: Crumb[] = [{ label: "Home", href: `${BASE}/` }];
-    if (section) crumbs.push({ label: section.title, href: `${BASE}/${section.key}/` });
+    const crumbs: Crumb[] = [{ label: "Home", href: relFrom(relDir, "") }];
+    if (section) crumbs.push({ label: section.title, href: relFrom(relDir, section.key) });
     if (slugParts.length > 0) crumbs.push({ label: page.title });
 
     const html = PAGE_TEMPLATE({
       title: slugParts.length === 0 ? page.title : `${page.title} | ${SITE_TITLE}`,
       description: page.descriptionText,
+      fromRelDir: relDir,
       breadcrumbsHtml: slugParts.length > 0 ? renderBreadcrumbs(crumbs) : "",
-      bodyHtml: page.html,
+      bodyHtml: rewriteBodyLinks(page.html, relDir),
     });
     writePage(relDir, html);
     pageCount++;
@@ -273,8 +299,9 @@ function buildPage(slugParts: string[], relDir: string) {
     const html = PAGE_TEMPLATE({
       title: `${listedSection.title} | ${SITE_TITLE}`,
       description: listedSection.description,
-      breadcrumbsHtml: renderBreadcrumbs([{ label: "Home", href: `${BASE}/` }, { label: listedSection.title }]),
-      bodyHtml: renderSectionIndex(listedSection),
+      fromRelDir: relDir,
+      breadcrumbsHtml: renderBreadcrumbs([{ label: "Home", href: relFrom(relDir, "") }, { label: listedSection.title }]),
+      bodyHtml: renderSectionIndex(listedSection, relDir),
     });
     writePage(relDir, html);
     pageCount++;

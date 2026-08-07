@@ -27,7 +27,7 @@ Used when onboarding a new third-party logistics provider or warehouse, or requa
 |---|---|---|
 | Claude / ChatGPT / Gemini (enterprise tier) | Strong at structured questionnaire review and gap flagging | Confirm candidate site documents don't include sensitive commercial terms before wide internal sharing |
 | Supplier/vendor qualification software | Built-in checklist workflows and document repositories | Stronger document control and audit trail |
-| Domain-specific logistics AI platforms | An emerging, still-maturing category | Confirm checklist content reflects current GDP guidance, not generic warehousing standards |
+| [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) | Purpose-built pharma logistics software designed to keep transport safe, compliant, and traceable across the pharmaceutical supply chain | Confirm checklist content reflects current GDP guidance, not generic warehousing standards |
 
 ## Related Workflows
 

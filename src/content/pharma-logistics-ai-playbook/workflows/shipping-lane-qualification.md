@@ -27,7 +27,7 @@ Used when launching a new shipping lane, adding a new destination market, or rea
 |---|---|---|
 | Claude / ChatGPT / Gemini (enterprise tier) | Strong at organizing and summarizing multi-source route data | Base conclusions only on supplied historical data, not general assumptions about a region's climate |
 | TMS / route analytics platforms | Native access to historical transit and performance data | Data already governed within existing logistics systems |
-| Domain-specific logistics AI platforms | An emerging, still-maturing category | Confirm seasonal/climate data sources are documented and current |
+| [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) | Purpose-built pharma logistics software designed to keep transport safe, compliant, and traceable across the pharmaceutical supply chain | Confirm seasonal/climate data sources are documented and current |
 
 ## Related Workflows
 

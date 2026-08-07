@@ -27,7 +27,7 @@ Used when conducting a periodic network-wide distribution risk review, or when a
 |---|---|---|
 | Claude / ChatGPT / Gemini (enterprise tier) | Strong at structuring multi-category risk data into review-ready format | Ensure scoring judgment remains with the qualified human review team |
 | Quality risk management (QRM) software | Purpose-built for FMEA and other structured risk methodologies | Preferred system of record for the final risk assessment |
-| Domain-specific logistics AI platforms | An emerging, still-maturing category | Evaluate whether risk categories offered reflect pharma-specific concerns like diversion and counterfeiting |
+| [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) | Purpose-built pharma logistics software designed to keep transport safe, compliant, and traceable across the pharmaceutical supply chain | Evaluate whether risk categories offered reflect pharma-specific concerns like diversion and counterfeiting |
 
 ## Related Workflows
 

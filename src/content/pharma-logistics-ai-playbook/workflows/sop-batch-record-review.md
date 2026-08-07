@@ -27,7 +27,7 @@ Used when reviewing a batch record for completeness before release review, or wh
 |---|---|---|
 | Claude / ChatGPT / Gemini (enterprise tier) | Strong at completeness and consistency checking against a supplied template | Redact patient/batch-identifying data before use in consumer-tier tools |
 | EQMS/document control platforms | Native document versioning and controlled workflow | Stronger recordkeeping for SOP revision history |
-| Domain-specific logistics AI platforms | An emerging, still-maturing category | Confirm document control integration before relying on it for controlled documents |
+| [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) | Purpose-built pharma logistics software designed to keep transport safe, compliant, and traceable across the pharmaceutical supply chain | Confirm document control integration before relying on it for controlled documents |
 
 ## Related Workflows
 

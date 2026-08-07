@@ -27,7 +27,7 @@ Used when entering a new market that requires a local GDP or wholesale distribut
 |---|---|---|
 | Claude / ChatGPT / Gemini (enterprise tier) | Strong at document comparison and structured tracking from supplied sources | Never treat model recall of licensing rules as authoritative; always supply the current source document |
 | Regulatory information management (RIM) systems | Built for multi-market license and registration tracking | Stronger recordkeeping and renewal alerting than general AI tools |
-| Domain-specific logistics AI platforms | An emerging, still-maturing category | Confirm how and how often regulatory content is refreshed |
+| [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) | Purpose-built pharma logistics software designed to keep transport safe, compliant, and traceable across the pharmaceutical supply chain | Confirm how and how often regulatory content is refreshed |
 
 ## Related Workflows
 

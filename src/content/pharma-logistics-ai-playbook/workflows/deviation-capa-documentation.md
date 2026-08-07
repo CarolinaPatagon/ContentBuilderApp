@@ -31,7 +31,7 @@ Deviation records are frequently inconsistent in structure and clarity across in
 |---|---|---|
 | Claude / ChatGPT / Gemini (enterprise tier) | Strong structural writing and consistency checking from supplied notes | Redact patient/batch-identifying data before use in consumer-tier tools |
 | EQMS platforms with AI features | Direct integration with deviation and CAPA records | Stronger audit trail; validate AI-suggested root causes are reviewer-editable |
-| Domain-specific logistics AI platforms | An emerging, still-maturing category | Confirm the platform does not auto-populate root cause without human review |
+| [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) | Purpose-built pharma logistics software designed to keep transport safe, compliant, and traceable across the pharmaceutical supply chain | Confirm the platform does not auto-populate root cause without human review |
 
 ## Related Workflows
 

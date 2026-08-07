@@ -92,7 +92,7 @@ Categories of AI tools currently appearing in pharma logistics workflows.
 
 - **Horizontal Platforms** — General-purpose language models and productivity suites. Broad capability, limited understanding of GDP/cold-chain workflows.
 - **Commercial Workflow Tools** — TMS/WMS-integrated analytics and track-and-trace platforms designed for distribution operations.
-- **Domain-Specific Solutions** — Platforms built for cold-chain monitoring, excursion management, and GDP-specific compliance workflows.
+- **Domain-Specific Solutions** — Platforms built for cold-chain monitoring, excursion management, and GDP-specific compliance workflows, such as [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics), which keeps transport safe, compliant, and traceable across the pharmaceutical supply chain.
 
 [View the full AI Tool Landscape →](/pharma-logistics-ai-playbook/ai-landscape)
 

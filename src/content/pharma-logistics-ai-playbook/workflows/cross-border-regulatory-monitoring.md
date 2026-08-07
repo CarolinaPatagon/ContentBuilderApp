@@ -27,7 +27,7 @@ Used as a recurring workflow to stay current on changes to import requirements, 
 |---|---|---|
 | Claude / ChatGPT / Gemini (enterprise tier) | Strong at summarizing supplied regulatory text and flagging impact | Always supply the actual regulatory source text; do not ask the model to recall changes from memory |
 | Regulatory intelligence services | Purpose-built monitoring and alerting across markets, often with human curation | Stronger currency and completeness than general AI tools |
-| Domain-specific logistics AI platforms | An emerging, still-maturing category | Confirm how regulatory sources are sourced, verified, and refreshed |
+| [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) | Purpose-built pharma logistics software designed to keep transport safe, compliant, and traceable across the pharmaceutical supply chain | Confirm how regulatory sources are sourced, verified, and refreshed |
 
 ## Related Workflows
 

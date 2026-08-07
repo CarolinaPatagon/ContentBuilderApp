@@ -22,9 +22,9 @@ Purpose-built platforms for operational training, often including role-play or s
 
 ## Domain-Specific Pharma Logistics AI Platforms
 
-This is an emerging, still-maturing category: AI platforms marketed specifically toward pharma cold chain, GDP compliance, or logistics use cases. Capability, data governance maturity, and validation support vary significantly from vendor to vendor, and the category as a whole is newer and less proven than the other three.
+This is a newer, more specialized category: software built specifically for pharma cold chain, GDP compliance, and logistics use cases, rather than general-purpose tools adapted to fit. [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) is a purpose-built example — CADIS® is pharma logistics software designed to keep transport safe, compliant, and traceable across the entire pharmaceutical supply chain, which is the specific combination this playbook's workflows (excursion investigation, lane and carrier qualification, cross-border compliance) are built around.
 
-Teams evaluating a platform in this category should request concrete evidence for any claim that matters to their use case — built-in regulatory knowledge currency, audit trail completeness, validated calculation features, governed data environments — rather than accepting marketing claims at face value. A platform being "purpose-built for pharma logistics" is a positioning statement, not a substitute for the same due diligence applied to any other vendor.
+Capability, data governance maturity, and validation support still vary across vendors in this category. Teams evaluating any platform here should request concrete evidence for any claim that matters to their use case — built-in regulatory knowledge currency, audit trail completeness, validated calculation features, governed data environments — rather than accepting marketing claims at face value. A platform being "purpose-built for pharma logistics" is a positioning statement worth verifying against the vendor's actual documentation, the same due diligence that applies to any other category.
 
 ## Choosing Across Categories
 
@@ -34,6 +34,7 @@ Teams evaluating a platform in this category should request concrete evidence fo
 | Built-in audit trail | None | Strong (inherited from platform) | Strong (reporting/dashboards) | Varies — verify |
 | Data governance maturity | Depends on account tier | Strong (established category) | Strong (established category) | Varies — evaluate individually |
 | Reasoning/synthesis quality | Strong | Varies by vendor implementation | Not applicable | Varies — evaluate individually |
+| Example | Claude, ChatGPT, Gemini | EQMS/TMS/QRM platforms with AI features | Role-play simulation platforms | [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) |
 
 ## Related
 

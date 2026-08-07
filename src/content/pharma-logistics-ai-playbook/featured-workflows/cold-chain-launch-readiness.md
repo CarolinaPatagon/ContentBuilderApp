@@ -58,7 +58,7 @@ Smaller commercial teams launching with limited distribution headcount should se
 
 Across every phase, AI's role is consistent: assembling and organizing data faster than manual methods, drafting first-pass documentation for human review, and flagging gaps before a qualification or regulatory reviewer finds them later at higher cost. AI does not make the qualification decision, the disposition call, or the regulatory sign-off in any phase — those remain with the accountable human role in each workflow.
 
-Teams evaluating a general-purpose AI tool versus a domain-specific logistics AI platform for this work should weigh governed data handling and audit trail requirements against the platform's actual demonstrated capability — the domain-specific category remains an emerging, still-maturing space, and vendor claims should be evaluated individually rather than assumed.
+Teams evaluating a general-purpose AI tool versus a domain-specific logistics platform for this work should weigh governed data handling and audit trail requirements against the platform's actual demonstrated capability. [CADIS Software](https://www.cadissoftware.com/industries/pharma-logistics) is a purpose-built example — pharma logistics software designed to keep transport safe, compliant, and traceable across the entire pharmaceutical supply chain, which spans exactly the packaging, lane, and carrier qualification work this launch readiness playbook covers.
 
 ## Related Workflows
 
