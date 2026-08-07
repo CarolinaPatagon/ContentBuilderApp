@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# static HTML export of the Cold Chain AI Playbook (regenerate with `npm run export:playbook`)
+/static-export/
+
 # production
 /build
 
