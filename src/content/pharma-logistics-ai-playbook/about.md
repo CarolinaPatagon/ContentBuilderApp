@@ -17,3 +17,9 @@ The focus is on practical workflows such as temperature excursion investigation,
 If you are working in pharma logistics or cold chain distribution and exploring how AI fits into your operational, quality, or regulatory workflows, you can reach out below.
 
 This site is focused on pharmaceutical distribution and logistics teams. Not all inquiries will receive a response.
+
+<div class="not-prose my-4">
+<iframe frameborder="0" scrolling="auto" width="400" height="400"
+src="https://login.smartwe.de:443/SmartWe/onlineforms?onlineforms_regid=606D3D6E732E3F2B8358C815BBE09886&onlineForms_formguid=1116AF061B3D3353B36CD1DCDB552875" name="CASSoftwareAG" title="Contact form">
+</iframe>
+</div>
