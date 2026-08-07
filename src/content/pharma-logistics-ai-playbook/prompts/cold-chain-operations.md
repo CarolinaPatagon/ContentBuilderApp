@@ -1,55 +1,72 @@
-# Prompts for Cold Chain Operations
+# AI Prompts for Cold Chain Operations Teams
 
-These are starting-point prompt templates for the tasks cold chain operators run most often — excursion timelines, lane risk summaries, packaging gap checks, portfolio scans, and stability exposure math. Always replace the bracketed placeholders with real data from your own systems, never let the AI rely on its background knowledge for facts about your specific products, carriers, or lanes, and pair each prompt with its linked workflow guide for the full procedure and governance context.
+Ready-to-adapt prompt templates for cold chain operators, dispatch coordinators, and field staff. Each template includes the context it assumes, the prompt itself, and notes on what to watch for in the output. Replace bracketed placeholders with your actual data before use, and never paste unredacted patient- or batch-identifying information into a consumer-tier AI account.
 
-### Excursion Timeline Reconstruction
+## Temperature Excursion Analysis
 
-Use this to turn a raw logger export into a clean, timestamped table of out-of-range intervals before an investigation begins.
+**Use when:** A monitoring alert has flagged an out-of-tolerance event and you need a first-pass structured summary before escalating to QA.
 
-> I'm attaching a temperature logger export ([file format]) for shipment [ID], product [name], batch [number], approved storage condition [e.g., 2-8°C]. Parse the log into a time-series table and flag every interval where temperature was outside [range]. For each flagged interval, report the start time, end time, duration, and peak/trough temperature. Do not estimate or infer any readings not present in the file — flag data gaps instead of filling them in.
+> "Here is the temperature log for shipment [ID], covering [date range], and the qualified excursion tolerance for this packaging configuration: [X minutes at Y°C]. Identify every point where the reading exceeded tolerance, the exact duration of each excursion, and any gaps in the logging data. Use only the attached data — do not draw a conclusion about product disposition, and flag anywhere you are inferring rather than reading directly from the log."
 
-Related workflow: [Temperature Excursion Investigation](/pharma-logistics-ai-playbook/workflows/temperature-excursion-investigation)
+**Watch for:** The AI stating a disposition conclusion ("this shipment should be released/held") — this is not its role. Also verify any duration or magnitude figure against the raw log before using it in a report.
 
-### Seasonal Lane Risk Summary
+## Excursion Root Cause Clarification (Dispatcher Conversation Prep)
 
-Use this to organize known seasonal and route data into a structured risk overview for a lane under review — not to generate new risk claims from the model's own knowledge.
+**Use when:** You're about to have a conversation with a 3PL dispatcher or driver about a reported excursion and want to prepare your position before the call.
 
-> I'm attaching [carrier performance reports / route temperature logs / seasonal weather data] for the lane from [origin] to [destination], covering [date range]. Summarize the data into a table of seasonal risk periods, typical ambient temperature ranges by month, and any documented handling delays or transfer points. Cite the source document for every figure. Do not add general climate or carrier information that isn't in the attached files.
+> "I need to talk to a dispatcher who is minimizing a [duration]-minute excursion at [temperature] and pushing for immediate release before QA review. The qualified tolerance for this packaging is [X]. Help me draft 2-3 clear, calm statements that hold the qualified tolerance position, acknowledge the schedule pressure without accepting it as a reason to skip QA review, and clearly state that release authority sits with QA, not with me."
 
-Related workflow: [Shipping Lane Qualification](/pharma-logistics-ai-playbook/workflows/shipping-lane-qualification)
+**Watch for:** Language that sounds like you're making a disposition commitment on QA's behalf ("it'll probably be fine") — keep statements focused on process, not outcome.
 
-### Packaging Qualification Gap Check
+## Carrier Escalation Talking Points
 
-Use this to compare a candidate packaging configuration against your qualification test data and spot missing evidence before a review.
+**Use when:** Preparing for a performance conversation with a carrier account manager about a pattern of late arrivals or excursions.
 
-> I'm attaching the qualification test report for [packaging/container type], rated for [duration] at [temperature range], and the shipment profile for [product/lane] requiring [duration] at [temperature range]. Compare the two and list: (1) where the qualification data covers the shipment profile, (2) where it falls short, and (3) what additional test conditions or payload configurations would need qualification data before this packaging can be approved for this use.
+> "Here is our documented delivery and excursion history for [carrier name] on lane [X] over the past [timeframe] — attached. Using only this data, help me draft talking points for a requalification conversation that focus on the pattern's impact on product stability margin, not just contract compliance. Do not add any information about this carrier beyond what's in the attached data."
 
-Related workflow: [Packaging & Container Qualification](/pharma-logistics-ai-playbook/workflows/packaging-container-qualification)
+**Watch for:** The AI supplementing your data with general "knowledge" about the carrier — see [Carrier Risk Profiles and Hallucinated Compliance History](/pharma-logistics-ai-playbook/stress-tests/carrier-risk-hallucinated-history) for why this is a real risk.
 
-### Daily Shipment Portfolio Risk Scan
+## Customs Hold Stability Window Communication
 
-Use this to triage an in-transit shipment list quickly, surfacing which shipments need a closer look first.
+**Use when:** A shipment is held at customs and you need to communicate the stability window clearly to a broker or counterpart without overstating certainty.
 
-> I'm attaching today's active shipment list with current logger readings, carrier milestone status, and destination weather alerts for [region/date]. Flag any shipment that is currently outside its approved range, approaching a threshold, or affected by a reported carrier delay or weather disruption. Group the output by urgency (active excursion / at risk / on track) and list the specific data point that triggered each flag. Do not infer a shipment's status from lane history alone — only flag based on the attached data.
+> "Our shipment [ID] has a remaining qualified stability window of approximately [X hours] at current monitored conditions, based on [monitoring data attached]. Help me draft a clear, accurate statement I can give a customs broker about the timing risk, without guaranteeing an outcome and without making a disposition statement — this should describe the constraint, not predict what QA will decide."
 
-Related workflow: [Cold Chain Risk Monitoring](/pharma-logistics-ai-playbook/workflows/cold-chain-risk-monitoring)
+**Watch for:** Any phrasing that reads as a guarantee of product integrity ("it will be fine after 48 hours") rather than a description of the qualified window and current monitoring status.
 
-### Stability Budget Exposure Calculation
+## Daily Portfolio Risk Scan
 
-Use this to map a verified excursion against a documented stability budget and see how much allowance remains — as an input to QA's assessment, not a substitute for it.
+**Use when:** Running a recurring check across your active shipment portfolio to catch shipments trending toward their tolerance limit before they become excursions.
 
-> I'm attaching the excursion summary for shipment [ID], product [name], batch [number], showing [duration] at [temperature] outside the approved range, and the stability program's documented excursion-tolerance table for this product. Calculate the cumulative time-out-of-range used against the budget, including any prior excursions for this batch I've attached, and show the remaining allowance. Present this as a comparison against the documented tolerance only — do not recommend a disposition or shelf-life conclusion.
+> "Here is today's export of in-transit shipment status and temperature data for our active portfolio, plus the qualified tolerance for each product/packaging combination [attached mapping]. Using only this data, identify any shipment within 20% of its tolerance limit and any lane showing a repeated pattern of approaching tolerance over the past 7 days."
 
-Related workflow: [Stability Impact Assessment](/pharma-logistics-ai-playbook/workflows/stability-impact-assessment)
+**Watch for:** Alert fatigue if thresholds aren't calibrated — adjust the "within X%" threshold based on how many flags are actionable versus noise for your team's volume.
 
-## A Note on Using These Prompts
+## Auditor Question Preparation
 
-- Always attach the actual source documents — logger exports, carrier reports, qualification data, stability tables — rather than describing them from memory in the prompt. AI cannot verify facts it wasn't given.
-- Never ask the AI to conclude a root cause or disposition. These prompts are written to request comparisons, summaries, and gap lists, not decisions; see [Validation & Oversight](/pharma-logistics-ai-playbook/governance/validation-oversight) for why that boundary matters under GxP.
-- Treat every batch number, date, and identifier in the output as unverified until checked against source documents — transposition errors are common under time pressure.
-- Watch for the failure patterns collected in [Prompting Mistakes](/pharma-logistics-ai-playbook/stress-tests/prompting-mistakes) before relying on any of these templates in a live investigation.
+**Use when:** Preparing for a GDP inspection or customer audit question specifically about excursion-monitoring process and response.
 
-## Related Pages
+> "An auditor previously cited us for [prior finding, if applicable]. They may ask how our excursion-monitoring process catches out-of-tolerance events in real time. Here is our current monitoring SOP [attached]. Help me prepare a clear, accurate response using only what's actually described in this SOP — do not describe any capability the SOP doesn't actually confirm we have."
 
-- [AI for Cold Chain Operations Teams](/pharma-logistics-ai-playbook/roles/cold-chain-operations)
+**Watch for:** The AI describing system capabilities more confidently than the SOP actually supports — never state a capability to an auditor that isn't verified in your actual process documentation.
+
+## Simulation Scenario Configuration
+
+**Use when:** Setting up a training simulation for a new or existing operator, per the [AI Training for Cold Chain Operators](/pharma-logistics-ai-playbook/featured-workflows/ai-training-cold-chain-operators) workflow.
+
+> "Set up a simulation scenario: I'm a cold chain operator. You are a 3PL dispatcher with high schedule pressure who has just reported a [duration]-minute excursion during dock transfer and describes it as 'within normal variation.' The qualified tolerance is [X]. Push back on my responses if they accept your characterization without checking the tolerance, or if I make a release decision without escalating to QA. After the conversation, score my performance on technical accuracy, escalation judgment, communication under pressure, documentation discipline, and compliance."
+
+**Watch for:** A counterpart that's too agreeable — if it accepts weak responses without pushback, the simulation isn't realistic enough to be useful training.
+
+## General Guidance for This Role
+
+- Always supply the actual qualified tolerance, stability window, or performance data directly in the prompt — never rely on the AI's general knowledge of "typical" cold chain parameters.
+- Keep disposition, release, and hold decisions explicitly out of AI-drafted output; your prompts should ask for data organization and communication drafting, not decisions.
+- When preparing for a real conversation, treat AI-drafted talking points as a starting point to adapt in your own voice, not a script to read verbatim.
+
+## Related
+
+- [Field Role: Cold Chain Operations Teams](/pharma-logistics-ai-playbook/roles/cold-chain-operations)
+- [AI for Temperature Excursion Investigation](/pharma-logistics-ai-playbook/workflows/temperature-excursion-investigation)
+- [AI for Cold Chain Risk Monitoring](/pharma-logistics-ai-playbook/workflows/cold-chain-risk-monitoring)
 - [AI Training for Cold Chain Operators](/pharma-logistics-ai-playbook/featured-workflows/ai-training-cold-chain-operators)
