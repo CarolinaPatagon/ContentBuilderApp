@@ -1,54 +1,65 @@
-# Prompts for Distribution & 3PL Management
+# AI Prompts for Distribution and 3PL Teams
 
-These are starting-point templates for common distribution and 3PL tasks — carrier performance summaries, qualification gap checks, lane comparisons, and network risk write-ups. Each one assumes you supply the actual documents (logs, questionnaires, audit records) as attachments rather than asking the AI to recall facts about a specific real carrier or site, and each pairs with a fuller workflow guide for the surrounding process and governance context.
+Ready-to-adapt prompt templates for distribution managers and 3PL relationship owners working on carrier risk assessment, warehouse qualification, lane qualification, and network launch. Replace bracketed placeholders with your actual data before use.
 
-### Carrier Performance Pattern Summary
+## Carrier Performance Pattern Summary
 
-Use this when a carrier's logs need to be turned into a defensible pattern summary ahead of a requalification or escalation conversation.
+**Use when:** Building a data-grounded view of carrier performance ahead of a requalification decision.
 
-> "Using only the attached delivery and excursion logs for carrier [carrier name] on lane [lane ID] over the past [time period], summarize the pattern of on-time performance and temperature excursions. Do not use any outside knowledge about this carrier — base the summary strictly on the attached data. Flag any months with incomplete or missing records, and note if issues cluster around a specific season, handoff point, or route segment."
+> "Using only the attached delivery and excursion logs for carrier [name] on lane [X] over the past [timeframe], summarize the pattern of on-time performance and temperature excursions. Do not use any outside knowledge about this carrier — base the summary strictly on the attached data. Flag any months with incomplete data."
 
-Related workflow: [Carrier Risk Assessment](/pharma-logistics-ai-playbook/workflows/carrier-risk-assessment)
+**Watch for:** The AI supplementing your data with claims about the carrier's broader reputation or history — see [Carrier Risk Profiles and Hallucinated Compliance History](/pharma-logistics-ai-playbook/stress-tests/carrier-risk-hallucinated-history).
 
-### Warehouse Qualification Questionnaire Gap Check
+## 3PL Qualification Questionnaire Review
 
-Use this after a candidate 3PL returns a completed qualification questionnaire, to find gaps before a human reviewer does a full read-through.
+**Use when:** Reviewing a candidate 3PL or warehouse's completed qualification questionnaire against your GDP checklist.
 
-> "Compare the attached completed qualification questionnaire from [site name] against the attached qualification requirements checklist. List every requirement that is unanswered, answered ambiguously, or contradicted elsewhere in the document. Do not infer or assume answers that are not explicitly stated. Group the gaps by category (storage qualification, temperature monitoring, quality agreement terms, personnel training)."
+> "Here is the completed qualification questionnaire from candidate warehouse [name], attached, and our standard GDP warehouse qualification checklist, also attached. Identify every checklist item not clearly addressed in the questionnaire, and any response that is vague or unsupported by an attached document."
 
-Related workflow: [3PL & Warehouse Qualification](/pharma-logistics-ai-playbook/workflows/3pl-warehouse-qualification)
+**Watch for:** Treating a "no gaps found" result as equivalent to a completed qualification decision — the AI's role here is document comparison, not the qualification determination itself.
 
-### Lane Seasonal Risk Comparison
+## Lane Qualification Seasonal Risk Check
 
-Use this when comparing how a shipping lane's risk profile shifts across seasons, using your own historical shipment data.
+**Use when:** Qualifying a new shipping lane and checking whether packaging tolerance covers the full seasonal range the lane will experience.
 
-> "Using only the attached shipment and excursion records for lane [lane ID] covering [date range], compare performance across [season/quarter A] and [season/quarter B]. Identify differences in excursion frequency, transit time variance, and documentation completeness. Do not draw conclusions about causes that are not supported by the attached data — flag them as open questions instead."
+> "Here is historical transit and temperature data for the proposed lane from [origin] to [destination], attached, along with our packaging's qualified temperature range: [X]. Identify any season or route segment where expected conditions may exceed the qualified range, based only on the attached historical data."
 
-Related workflow: [Shipping Lane Qualification](/pharma-logistics-ai-playbook/workflows/shipping-lane-qualification)
+**Watch for:** Using only average conditions instead of seasonal extremes — a lane can look qualified on average while still failing during a specific season's peak conditions.
 
-### Distribution Network Risk Category Summary
+## Lean Team Parallel Qualification Drafting
 
-Use this when consolidating site- and lane-level risk findings into a single network-level view for a DQPQ-style review.
+**Use when:** A small commercial team needs to draft multiple qualification files in parallel to compress launch timelines, per [AI for Lean Distribution Network Launch](/pharma-logistics-ai-playbook/workflows/lean-distribution-network-launch).
 
-> "Using the attached site risk assessments and lane risk assessments for [network/region], group the findings into risk categories (e.g., storage, transportation, documentation, contingency coverage) and summarize the highest-severity finding in each category. Cite which source document each finding came from. Do not assign an overall risk rating — that determination is made by the review team."
+> "We are a small commercial team qualifying our first two shipping lanes in parallel. Here is our lane qualification template and the historical transit/temperature data we've collected for both lanes, attached. Draft both qualification file structures side by side so I can review them together, flagging any data gaps in either lane's dataset."
 
-Related workflow: [Distribution Risk Assessment (DQPQ)](/pharma-logistics-ai-playbook/workflows/distribution-risk-assessment-dqpq)
+**Watch for:** Letting the speed of parallel drafting create a false sense that less review is needed — the qualification bar doesn't lower for a smaller team.
 
-### Parallel Qualification File Drafting
+## Distribution Risk Assessment (DQPQ) Structuring
 
-Use this when a small team needs to move several candidate warehouses or carriers through qualification documentation at the same time.
+**Use when:** Structuring a network-wide distribution risk review across temperature, handling, and security categories.
 
-> "For each of the attached site packets ([site A], [site B], [site C]), draft a qualification file summary using the standard template attached. Pull only from each site's own packet — do not carry information across sites. Where a required field is missing for a site, mark it as 'not provided' rather than leaving it blank or filling it from another site's data."
+> "Here is our incident and complaint data by distribution channel for the past [timeframe], organized by category (temperature, handling, security, counterfeiting), attached. Structure this into a risk summary table by channel and category, using only the attached data. Do not assign a severity or likelihood score — our cross-functional review team will do that."
 
-Related workflow: [Lean Distribution Network Launch](/pharma-logistics-ai-playbook/workflows/lean-distribution-network-launch)
+**Watch for:** Missing a risk category (like counterfeiting/diversion) because it wasn't explicitly requested — pharma-specific distribution risk categories don't always come to mind by default in a general-purpose tool.
 
-## A Note on Using These Prompts
+## Requalification Escalation Prep
 
-- Never ask an AI what it "knows" about a specific real carrier's or vendor's reputation, certifications, or compliance history — see [Carrier Risk Profiles and Hallucinated Compliance History](/pharma-logistics-ai-playbook/stress-tests/carrier-risk-hallucinated-history) for how this fails.
-- Qualification and requalification decisions stay with a qualified human reviewer; these prompts produce drafts and summaries, not approvals. See [AI Governance for Logistics Teams](/pharma-logistics-ai-playbook/governance/validation-oversight).
-- Always attach the source documents directly rather than describing them from memory — summaries are only as reliable as the data supplied.
-- Watch for the common mistakes covered in [Prompting Mistakes in Regulated Logistics Contexts](/pharma-logistics-ai-playbook/stress-tests/prompting-mistakes) before rolling these out to a wider team.
+**Use when:** Preparing talking points for a difficult carrier or 3PL requalification conversation.
 
-## Related Pages
+> "I need to have a requalification conversation with [carrier/3PL name] about a documented pattern of [issue]. Here is our internal performance record, attached. Help me draft 3-4 talking points that state the pattern factually, connect it to product-quality risk (not just contract terms), and avoid making commitments about the outcome of the requalification review."
 
-- [AI for Distribution & 3PL Management Teams](/pharma-logistics-ai-playbook/roles/distribution-3pl) — The full role overview, including workflows and intelligence playbooks for distribution and 3PL management.
+**Watch for:** Draft language that implies a decision has already been made before the actual requalification review takes place.
+
+## General Guidance for This Role
+
+- Always supply your own performance, transit, and incident data directly — never ask an AI tool to assess a specific real-world carrier or 3PL based on its general knowledge.
+- Treat AI-structured qualification and risk files as inputs to your team's review process, not as completed qualification decisions.
+- When compressing timelines for a lean team, use AI to speed up drafting and organization, not to reduce the rigor of the actual review step.
+
+## Related
+
+- [Field Role: Distribution and 3PL Teams](/pharma-logistics-ai-playbook/roles/distribution-3pl)
+- [AI for Carrier Risk Assessment](/pharma-logistics-ai-playbook/workflows/carrier-risk-assessment)
+- [AI for 3PL and Warehouse Qualification](/pharma-logistics-ai-playbook/workflows/3pl-warehouse-qualification)
+- [AI for Shipping Lane Qualification](/pharma-logistics-ai-playbook/workflows/shipping-lane-qualification)
+- [AI for Lean Distribution Network Launch](/pharma-logistics-ai-playbook/workflows/lean-distribution-network-launch)
